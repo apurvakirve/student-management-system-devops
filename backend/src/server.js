@@ -1,0 +1,34 @@
+const express = require('express');
+const cors = require('cors');
+const { port, nodeEnv } = require('./config/environment');
+const { verifySupabaseConnection } = require('./config/supabase');
+const healthRoutes = require('./routes/health.routes');
+const errorHandler = require('./middleware/error.middleware');
+
+const app = express();
+
+// Core middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use('/health', healthRoutes);
+
+// Handle undefined routes
+app.use((req, res, next) => {
+  const error = new Error(`Route not found: ${req.originalUrl}`);
+  error.statusCode = 404;
+  next(error);
+});
+
+// Centralized error-handling middleware (must be registered last)
+app.use(errorHandler);
+
+// Start server
+app.listen(port, async () => {
+  console.log(`Server running in ${nodeEnv} mode on http://localhost:${port}`);
+  await verifySupabaseConnection();
+});
+
+module.exports = app;
