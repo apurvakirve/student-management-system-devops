@@ -3,6 +3,7 @@ const cors = require('cors');
 const { port, nodeEnv } = require('./config/environment');
 const { verifySupabaseConnection } = require('./config/supabase');
 const healthRoutes = require('./routes/health.routes');
+const authRoutes = require('./routes/auth.routes');
 const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
