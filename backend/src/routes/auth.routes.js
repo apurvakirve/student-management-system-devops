@@ -1,0 +1,67 @@
+const express = require('express');
+const authController = require('../controllers/auth.controller');
+const { authenticate } = require('../middleware/auth.middleware');
+const {
+  authorizeRoles,
+  verifyStudentOwnership,
+  verifyFacultyCourseAssignment,
+} = require('../middleware/role.middleware');
+
+const router = express.Router();
+
+// Public authentication endpoints
+router.post('/login', authController.login);
+router.post('/reset-password', authController.resetPassword);
+
+// Authenticated endpoints
+router.post('/logout', authenticate, authController.logout);
+router.get('/me', authenticate, authController.getMe);
+router.get('/profile', authenticate, authController.getProfile);
+
+// Admin-only account activation/deactivation
+router.patch(
+  '/users/:userId/status',
+  authenticate,
+  authorizeRoles('admin'),
+  authController.updateAccountStatus
+);
+
+// Role-based access verification endpoints
+router.get('/admin-only', authenticate, authorizeRoles('admin'), (req, res) => {
+  res.status(200).json({ success: true, message: 'Welcome, Admin.' });
+});
+
+router.get('/faculty-only', authenticate, authorizeRoles('faculty'), (req, res) => {
+  res.status(200).json({ success: true, message: 'Welcome, Faculty.' });
+});
+
+router.get('/student-only', authenticate, authorizeRoles('student'), (req, res) => {
+  res.status(200).json({ success: true, message: 'Welcome, Student.' });
+});
+
+// Ownership & course assignment verification endpoints
+router.get(
+  '/students/:studentId/private',
+  authenticate,
+  verifyStudentOwnership('studentId'),
+  (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: `Access granted to student record ${req.params.studentId}.`,
+    });
+  }
+);
+
+router.get(
+  '/courses/:courseId/faculty-access',
+  authenticate,
+  verifyFacultyCourseAssignment('courseId'),
+  (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: `Faculty access granted for course ${req.params.courseId}.`,
+    });
+  }
+);
+
+module.exports = router;
