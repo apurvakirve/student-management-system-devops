@@ -4,6 +4,8 @@ const { port, nodeEnv } = require('./config/environment');
 const { verifySupabaseConnection } = require('./config/supabase');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
+const studentRoutes = require('./routes/student.routes');
+const personalDetailsRoutes = require('./routes/personal-details.routes');
 const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
@@ -16,6 +18,8 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 app.use('/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/students/:id', personalDetailsRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
@@ -27,10 +31,12 @@ app.use((req, res, next) => {
 // Centralized error-handling middleware (must be registered last)
 app.use(errorHandler);
 
-// Start server
-app.listen(port, async () => {
-  console.log(`Server running in ${nodeEnv} mode on http://localhost:${port}`);
-  await verifySupabaseConnection();
-});
+// Start server only when run directly (allows Supertest to import app cleanly)
+if (require.main === module) {
+  app.listen(port, async () => {
+    console.log(`Server running in ${nodeEnv} mode on http://localhost:${port}`);
+    await verifySupabaseConnection();
+  });
+}
 
 module.exports = app;
