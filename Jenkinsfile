@@ -14,121 +14,75 @@ pipeline {
 
   environment {
     IMAGE_NAME = 'student-management-backend'
+    DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
   }
 
   stages {
     stage('GitHub Checkout') {
       steps {
+        echo '=== Stage 1: Checking out code from GitHub ==='
         checkout scm
       }
     }
 
     stage('Install Dependencies') {
       steps {
+        echo '=== Stage 2: Installing npm dependencies ==='
         dir('backend') {
-          script {
-            if (isUnix()) {
-              sh 'node --version && npm --version && npm ci'
-            } else {
-              bat 'node --version && npm --version && npm ci'
-            }
-          }
+          bat 'node --version && npm --version && npm ci'
         }
       }
     }
 
     stage('Run Tests') {
       steps {
+        echo '=== Stage 3: Running Automated Tests ==='
         dir('backend') {
-          script {
-            if (isUnix()) {
-              sh 'npm test'
-            } else {
-              bat 'npm test'
-            }
-          }
+          bat 'npm test'
         }
       }
     }
 
     stage('Generate Test Coverage') {
       steps {
+        echo '=== Stage 4: Generating Test Coverage ==='
         dir('backend') {
-          script {
-            if (isUnix()) {
-              sh 'npm run test:coverage'
-            } else {
-              bat 'npm run test:coverage'
-            }
-          }
+          bat 'npm run test:coverage'
         }
       }
     }
 
     stage('Docker Build') {
       steps {
-        withCredentials([usernamePassword(
-          credentialsId: 'dockerhub-credentials',
-          usernameVariable: 'ak3806',
-          passwordVariable: ''
-        )]) {
-          dir('backend') {
-            script {
-              if (isUnix()) {
-                sh """
-                  docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} .
-                  docker tag ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
-                """
-              } else {
-                bat """
-                  docker build -t ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} .
-                  docker tag ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} ${env.DOCKERHUB_USER}/${IMAGE_NAME}:latest
-                """
-              }
-            }
-          }
+        echo "=== Stage 5: Building Docker Image ${IMAGE_NAME}:${BUILD_NUMBER} ==="
+        dir('backend') {
+          bat "docker build -t %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:${BUILD_NUMBER} ."
+          bat "docker tag %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:${BUILD_NUMBER} %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:latest"
         }
       }
     }
 
     stage('Docker Hub Push') {
       steps {
-        withCredentials([usernamePassword(
-          credentialsId: 'dockerhub-credentials',
-          usernameVariable: 'ak3806',
-          passwordVariable: 'India@111'
-        )]) {
-          script {
-            if (isUnix()) {
-              sh """
-                echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USER" --password-stdin
-                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER}
-                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
-                docker logout
-              """
-            } else {
-              bat """
-                echo %DOCKERHUB_PASS% | docker login -u ${env.DOCKERHUB_USER} --password-stdin
-                docker push ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER}
-                docker push ${env.DOCKERHUB_USER}/${IMAGE_NAME}:latest
-                docker logout
-              """
-            }
-          }
-        }
+        echo '=== Stage 6: Authenticating and Pushing to Docker Hub ==='
+        bat 'echo %DOCKERHUB_CREDENTIALS_PSW% | docker login -u %DOCKERHUB_CREDENTIALS_USR% --password-stdin'
+        bat "docker push %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:${BUILD_NUMBER}"
+        bat "docker push %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:latest"
+        bat 'docker logout'
       }
     }
   }
 
   post {
     always {
+      echo '=== Stage 7: Archiving Coverage & Cleaning Up ==='
       archiveArtifacts artifacts: 'backend/coverage/**', allowEmptyArchive: true
     }
     success {
-      echo "Pipeline succeeded: ${IMAGE_NAME}:${BUILD_NUMBER} and ${IMAGE_NAME}:latest built and pushed."
+      echo "Pipeline SUCCESS: ${IMAGE_NAME}:${BUILD_NUMBER} and ${IMAGE_NAME}:latest built and pushed."
     }
     failure {
-      echo "Pipeline failed. Check the stage logs above for details."
+      echo 'Pipeline FAILED: Please inspect the logs above.'
     }
   }
 }
