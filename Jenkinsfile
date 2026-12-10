@@ -81,8 +81,8 @@ pipeline {
                 """
               } else {
                 bat """
-                  docker build -t %DOCKERHUB_USER%/${IMAGE_NAME}:${BUILD_NUMBER} .
-                  docker tag %DOCKERHUB_USER%/${IMAGE_NAME}:${BUILD_NUMBER} %DOCKERHUB_USER%/${IMAGE_NAME}:latest
+                  docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} .
+                  docker tag ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
                 """
               }
             }
@@ -108,9 +108,9 @@ pipeline {
               """
             } else {
               bat """
-                echo %DOCKERHUB_PASS% | docker login -u %DOCKERHUB_USER% --password-stdin
-                docker push %DOCKERHUB_USER%/${IMAGE_NAME}:${BUILD_NUMBER}
-                docker push %DOCKERHUB_USER%/${IMAGE_NAME}:latest
+                echo %DOCKERHUB_PASS% | docker login -u ${DOCKERHUB_USER} --password-stdin
+                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER}
+                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
                 docker logout
               """
             }
