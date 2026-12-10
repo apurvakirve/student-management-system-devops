@@ -70,7 +70,7 @@ pipeline {
         withCredentials([usernamePassword(
           credentialsId: 'dockerhub-credentials',
           usernameVariable: 'ak3806',
-          passwordVariable: 'India@111'
+          passwordVariable: ''
         )]) {
           dir('backend') {
             script {
@@ -81,8 +81,8 @@ pipeline {
                 """
               } else {
                 bat """
-                  docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} .
-                  docker tag ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
+                  docker build -t ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} .
+                  docker tag ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER} ${env.DOCKERHUB_USER}/${IMAGE_NAME}:latest
                 """
               }
             }
@@ -108,9 +108,9 @@ pipeline {
               """
             } else {
               bat """
-                echo %DOCKERHUB_PASS% | docker login -u ${DOCKERHUB_USER} --password-stdin
-                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER}
-                docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
+                echo %DOCKERHUB_PASS% | docker login -u ${env.DOCKERHUB_USER} --password-stdin
+                docker push ${env.DOCKERHUB_USER}/${IMAGE_NAME}:${BUILD_NUMBER}
+                docker push ${env.DOCKERHUB_USER}/${IMAGE_NAME}:latest
                 docker logout
               """
             }
