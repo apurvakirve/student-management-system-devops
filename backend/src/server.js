@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const swaggerUi = require('swagger-ui-express');
-const { port, nodeEnv } = require('./config/environment');
+const { port, nodeEnv, corsOrigins } = require('./config/environment');
 const { verifySupabaseConnection } = require('./config/supabase');
 const swaggerDocument = require('./config/swagger');
 const healthRoutes = require('./routes/health.routes');
@@ -19,7 +19,7 @@ const errorHandler = require('./middleware/error.middleware');
 const app = express();
 
 // Core middleware
-app.use(cors());
+app.use(cors({ origin: corsOrigins }));
 if (nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
