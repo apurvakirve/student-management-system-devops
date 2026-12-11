@@ -15,6 +15,7 @@ pipeline {
   environment {
     IMAGE_NAME = 'student-management-backend'
     DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
+    KUBECONFIG = 'C:\\Users\\kirve\\.kube\\config'
   }
 
   stages {
@@ -69,6 +70,26 @@ pipeline {
         bat "docker push %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:${BUILD_NUMBER}"
         bat "docker push %DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:latest"
         bat 'docker logout'
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      steps {
+        echo "=== Stage 7: Deploying ${IMAGE_NAME}:${BUILD_NUMBER} to Minikube ==="
+        bat 'kubectl apply -f backend/k8s/namespace.yaml'
+        bat 'kubectl apply -f backend/k8s/configmap.yaml'
+        bat 'kubectl apply -f backend/k8s/deployment.yaml'
+        bat 'kubectl apply -f backend/k8s/service.yaml'
+        bat "kubectl set image deployment/student-management-backend student-management-backend=%DOCKERHUB_CREDENTIALS_USR%/${IMAGE_NAME}:${BUILD_NUMBER} -n student-management"
+      }
+    }
+
+    stage('Verify Deployment Rollout') {
+      steps {
+        echo '=== Stage 8: Verifying Kubernetes Rollout ==='
+        bat 'kubectl rollout status deployment/student-management-backend -n student-management --timeout=120s'
+        bat 'kubectl get pods -n student-management'
+        bat 'kubectl get services -n student-management'
       }
     }
   }
