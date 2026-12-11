@@ -1,4 +1,5 @@
 const { supabase } = require('../config/supabase');
+const { applyRecordVisibility } = require('../utils/record-visibility');
 
 /**
  * Enrols a student in an active course, validating:
@@ -96,23 +97,8 @@ const listEnrolments = async (requestingUser, filters = {}) => {
   if (academic_year) query = query.eq('academic_year', academic_year.trim());
   if (status) query = query.eq('status', status);
 
-  if (requestingUser.role === 'faculty') {
-    const { data: assignments } = await supabase
-      .from('faculty_courses')
-      .select('course_id')
-      .eq('faculty_id', requestingUser.id);
-    const courseIds = (assignments || []).map((a) => a.course_id);
-    if (courseIds.length === 0) return [];
-    query = query.in('course_id', courseIds);
-  } else if (requestingUser.role === 'student') {
-    const { data: student } = await supabase
-      .from('students')
-      .select('id')
-      .eq('profile_id', requestingUser.id)
-      .maybeSingle();
-    if (!student) return [];
-    query = query.eq('student_id', student.id);
-  }
+  query = await applyRecordVisibility(query, requestingUser);
+  if (!query) return [];
 
   const { data, error } = await query;
   if (error) {

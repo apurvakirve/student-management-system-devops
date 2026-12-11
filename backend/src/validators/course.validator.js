@@ -1,22 +1,13 @@
 const VALID_COURSE_STATUSES = ['active', 'inactive'];
+const { addSemesterError, addRequiredStringError } = require('./validation-helpers');
 
 const validateCreateCourse = (body) => {
   const errors = [];
 
-  if (!body.course_code || typeof body.course_code !== 'string' || !body.course_code.trim()) {
-    errors.push('course_code is required.');
-  }
-  if (!body.course_name || typeof body.course_name !== 'string' || !body.course_name.trim()) {
-    errors.push('course_name is required.');
-  }
-  if (!body.department || typeof body.department !== 'string' || !body.department.trim()) {
-    errors.push('department is required.');
-  }
-
-  const semester = Number(body.semester);
-  if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-    errors.push('semester must be an integer between 1 and 8.');
-  }
+  addRequiredStringError(errors, body.course_code, 'course_code is required.', true);
+  addRequiredStringError(errors, body.course_name, 'course_name is required.', true);
+  addRequiredStringError(errors, body.department, 'department is required.', true);
+  addSemesterError(errors, body.semester);
 
   const credits = Number(body.credits);
   if (!Number.isInteger(credits) || credits < 1 || credits > 10) {
@@ -34,10 +25,7 @@ const validateUpdateCourse = (body) => {
   const errors = [];
 
   if (body.semester !== undefined) {
-    const semester = Number(body.semester);
-    if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-      errors.push('semester must be an integer between 1 and 8.');
-    }
+    addSemesterError(errors, body.semester);
   }
 
   if (body.credits !== undefined) {

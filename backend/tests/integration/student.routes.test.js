@@ -1,14 +1,9 @@
 const request = require('supertest');
 
 // Mock auth middleware to inject controlled test user roles
-jest.mock('../../src/middleware/auth.middleware', () => ({
-  authenticate: (req, res, next) => {
-    const role = req.headers['x-test-role'] || 'admin';
-    const userId = req.headers['x-test-user-id'] || 'admin-uuid-1';
-    req.user = { id: userId, role, is_active: true };
-    next();
-  },
-}));
+jest.mock('../../src/middleware/auth.middleware', () =>
+  require('../helpers/test-auth-middleware')('admin', 'admin-uuid-1')
+);
 
 // Mock student service to avoid touching production Supabase DB
 jest.mock('../../src/services/student.service');

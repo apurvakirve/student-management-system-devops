@@ -1,13 +1,8 @@
 const request = require('supertest');
 
-jest.mock('../../src/middleware/auth.middleware', () => ({
-  authenticate: (req, res, next) => {
-    const role = req.headers['x-test-role'] || 'faculty';
-    const userId = req.headers['x-test-user-id'] || 'faculty-uuid-1';
-    req.user = { id: userId, role, is_active: true };
-    next();
-  },
-}));
+jest.mock('../../src/middleware/auth.middleware', () =>
+  require('../helpers/test-auth-middleware')('faculty', 'faculty-uuid-1')
+);
 
 jest.mock('../../src/services/academic-record.service');
 const academicRecordService = require('../../src/services/academic-record.service');

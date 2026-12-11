@@ -2,6 +2,14 @@ const {
   validateCreateStudent,
   validateUpdateStudent,
 } = require('../../src/validators/student.validator');
+const {
+  validateCreateEnrolment,
+  validateUpdateEnrolment,
+} = require('../../src/validators/enrolment.validator');
+const {
+  validateCreateAcademicRecord,
+  validateUpdateAcademicRecord,
+} = require('../../src/validators/academic-record.validator');
 const { validatePersonalDetails } = require('../../src/validators/personal-details.validator');
 
 describe('Student Validators', () => {
@@ -37,6 +45,40 @@ describe('Student Validators', () => {
   test('prevents PRN modification during update', () => {
     const errors = validateUpdateStudent({ prn: 'PRN999999' });
     expect(errors).toContain('PRN cannot be modified through standard student update.');
+  });
+});
+
+describe('Enrolment Validators', () => {
+  test('accepts a valid enrolment and rejects an invalid semester update', () => {
+    expect(
+      validateCreateEnrolment({
+        student_id: 'student-1',
+        course_id: 'course-1',
+        semester: 3,
+        academic_year: '2026-2027',
+      })
+    ).toEqual([]);
+    expect(validateUpdateEnrolment({ semester: 9 })).toContain(
+      'semester must be an integer between 1 and 8.'
+    );
+  });
+});
+
+describe('Academic Record Validators', () => {
+  const validRecord = {
+    student_id: 'student-1',
+    course_id: 'course-1',
+    semester: 3,
+    academic_year: '2026-2027',
+    internal_marks: 35,
+    external_marks: 50,
+  };
+
+  test('accepts valid marks and rejects marks above the configured maximum', () => {
+    expect(validateCreateAcademicRecord(validRecord)).toEqual([]);
+    expect(validateUpdateAcademicRecord({ internal_marks: 41 })).toContain(
+      'internal_marks must be between 0 and 40.'
+    );
   });
 });
 

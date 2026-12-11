@@ -1,23 +1,21 @@
 const VALID_ENROLMENT_STATUSES = ['enrolled', 'completed', 'dropped', 'cancelled'];
+const {
+  addRequiredStringError,
+  addSemesterError,
+} = require('./validation-helpers');
 
 const validateCreateEnrolment = (body) => {
   const errors = [];
 
-  if (!body.student_id || typeof body.student_id !== 'string') {
-    errors.push('student_id is required.');
-  }
-  if (!body.course_id || typeof body.course_id !== 'string') {
-    errors.push('course_id is required.');
-  }
-
-  const semester = Number(body.semester);
-  if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-    errors.push('semester must be an integer between 1 and 8.');
-  }
-
-  if (!body.academic_year || typeof body.academic_year !== 'string' || !body.academic_year.trim()) {
-    errors.push('academic_year is required (e.g., "2026-2027").');
-  }
+  addRequiredStringError(errors, body.student_id, 'student_id is required.');
+  addRequiredStringError(errors, body.course_id, 'course_id is required.');
+  addSemesterError(errors, body.semester);
+  addRequiredStringError(
+    errors,
+    body.academic_year,
+    'academic_year is required (e.g., "2026-2027").',
+    true
+  );
 
   if (body.status !== undefined && !VALID_ENROLMENT_STATUSES.includes(body.status)) {
     errors.push(`status must be one of: ${VALID_ENROLMENT_STATUSES.join(', ')}.`);
@@ -30,10 +28,7 @@ const validateUpdateEnrolment = (body) => {
   const errors = [];
 
   if (body.semester !== undefined) {
-    const semester = Number(body.semester);
-    if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-      errors.push('semester must be an integer between 1 and 8.');
-    }
+    addSemesterError(errors, body.semester);
   }
 
   if (body.status !== undefined && !VALID_ENROLMENT_STATUSES.includes(body.status)) {
