@@ -97,8 +97,9 @@ const listEnrolments = async (requestingUser, filters = {}) => {
   if (academic_year) query = query.eq('academic_year', academic_year.trim());
   if (status) query = query.eq('status', status);
 
-  query = await applyRecordVisibility(query, requestingUser);
-  if (!query) return [];
+  const visibility = await applyRecordVisibility(query, requestingUser);
+  if (!visibility.hasRecords) return [];
+  query = visibility.query;
 
   const { data, error } = await query;
   if (error) {

@@ -7,7 +7,10 @@ const applyRecordVisibility = async (query, requestingUser) => {
       .select('course_id')
       .eq('faculty_id', requestingUser.id);
     const courseIds = (assignments || []).map((assignment) => assignment.course_id);
-    return courseIds.length > 0 ? query.in('course_id', courseIds) : null;
+    return {
+      query: courseIds.length > 0 ? query.in('course_id', courseIds) : query,
+      hasRecords: courseIds.length > 0,
+    };
   }
 
   if (requestingUser.role === 'student') {
@@ -16,10 +19,13 @@ const applyRecordVisibility = async (query, requestingUser) => {
       .select('id')
       .eq('profile_id', requestingUser.id)
       .maybeSingle();
-    return student ? query.eq('student_id', student.id) : null;
+    return {
+      query: student ? query.eq('student_id', student.id) : query,
+      hasRecords: Boolean(student),
+    };
   }
 
-  return query;
+  return { query, hasRecords: true };
 };
 
 module.exports = { applyRecordVisibility };

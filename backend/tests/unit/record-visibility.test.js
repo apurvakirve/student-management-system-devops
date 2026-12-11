@@ -13,12 +13,19 @@ describe('Record Visibility', () => {
     query = {
       in: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
+      then: jest.fn(() => {
+        throw new Error('Query builder must not execute while applying visibility.');
+      }),
     };
   });
 
   test('leaves admin queries unrestricted', async () => {
-    await expect(applyRecordVisibility(query, { role: 'admin' })).resolves.toBe(query);
+    await expect(applyRecordVisibility(query, { role: 'admin' })).resolves.toEqual({
+      query,
+      hasRecords: true,
+    });
     expect(supabase.from).not.toHaveBeenCalled();
+    expect(query.then).not.toHaveBeenCalled();
   });
 
   test('filters faculty records to assigned courses', async () => {
@@ -32,8 +39,9 @@ describe('Record Visibility', () => {
 
     await expect(
       applyRecordVisibility(query, { role: 'faculty', id: 'faculty-1' })
-    ).resolves.toBe(query);
+    ).resolves.toEqual({ query, hasRecords: true });
     expect(query.in).toHaveBeenCalledWith('course_id', ['course-1', 'course-2']);
+    expect(query.then).not.toHaveBeenCalled();
   });
 
   test('returns no query when a faculty member has no course assignments', async () => {
@@ -45,7 +53,7 @@ describe('Record Visibility', () => {
 
     await expect(
       applyRecordVisibility(query, { role: 'faculty', id: 'faculty-1' })
-    ).resolves.toBeNull();
+    ).resolves.toEqual({ query, hasRecords: false });
   });
 
   test('filters student records to the profile-linked student', async () => {
@@ -59,8 +67,9 @@ describe('Record Visibility', () => {
 
     await expect(
       applyRecordVisibility(query, { role: 'student', id: 'profile-1' })
-    ).resolves.toBe(query);
+    ).resolves.toEqual({ query, hasRecords: true });
     expect(query.eq).toHaveBeenCalledWith('student_id', 'student-1');
+    expect(query.then).not.toHaveBeenCalled();
   });
 
   test('returns no query when a student profile has no linked student', async () => {
@@ -74,6 +83,6 @@ describe('Record Visibility', () => {
 
     await expect(
       applyRecordVisibility(query, { role: 'student', id: 'profile-1' })
-    ).resolves.toBeNull();
+    ).resolves.toEqual({ query, hasRecords: false });
   });
 });

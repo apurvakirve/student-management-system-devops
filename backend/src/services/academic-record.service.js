@@ -93,8 +93,9 @@ const listAcademicRecords = async (requestingUser, filters = {}) => {
   if (filters.academic_year) query = query.eq('academic_year', filters.academic_year.trim());
   if (filters.course_id) query = query.eq('course_id', filters.course_id);
 
-  query = await applyRecordVisibility(query, requestingUser);
-  if (!query) return [];
+  const visibility = await applyRecordVisibility(query, requestingUser);
+  if (!visibility.hasRecords) return [];
+  query = visibility.query;
 
   const { data, error } = await query;
   if (error) {
