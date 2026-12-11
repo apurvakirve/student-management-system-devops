@@ -1,3 +1,8 @@
+const endpoint = (summary, statusCode, description) => ({
+  summary,
+  responses: { [statusCode]: { description } },
+});
+
 const swaggerDocument = {
   openapi: '3.0.0',
   info: {
@@ -18,35 +23,35 @@ const swaggerDocument = {
   security: [{ bearerAuth: [] }],
   paths: {
     '/health': {
-      get: { summary: 'Health check', responses: { 200: { description: 'Server is running' } } },
+      get: endpoint('Health check', 200, 'Server is running'),
     },
     '/api/auth/login': {
-      post: { summary: 'Login (Admin, Faculty, Student)', responses: { 200: { description: 'JWT token returned' } } },
+      post: endpoint('Login (Admin, Faculty, Student)', 200, 'JWT token returned'),
     },
     '/api/students': {
-      get: { summary: 'List/search/filter students (Admin)', responses: { 200: { description: 'Paginated students' } } },
-      post: { summary: 'Register student (Admin)', responses: { 201: { description: 'Student registered' } } },
+      get: endpoint('List/search/filter students (Admin)', 200, 'Paginated students'),
+      post: endpoint('Register student (Admin)', 201, 'Student registered'),
     },
     '/api/courses': {
-      get: { summary: 'List courses (Role-filtered)', responses: { 200: { description: 'Course list' } } },
-      post: { summary: 'Create course (Admin)', responses: { 201: { description: 'Course created' } } },
+      get: endpoint('List courses (Role-filtered)', 200, 'Course list'),
+      post: endpoint('Create course (Admin)', 201, 'Course created'),
     },
     '/api/enrolments': {
-      get: { summary: 'List enrolments (Role-filtered)', responses: { 200: { description: 'Enrolment list' } } },
-      post: { summary: 'Enrol student in course (Admin)', responses: { 201: { description: 'Enrolled' } } },
+      get: endpoint('List enrolments (Role-filtered)', 200, 'Enrolment list'),
+      post: endpoint('Enrol student in course (Admin)', 201, 'Enrolled'),
     },
     '/api/academic-records': {
-      get: { summary: 'List academic records (Role-filtered)', responses: { 200: { description: 'Academic records' } } },
-      post: { summary: 'Create academic record (Admin/Faculty)', responses: { 201: { description: 'Record created' } } },
+      get: endpoint('List academic records (Role-filtered)', 200, 'Academic records'),
+      post: endpoint('Create academic record (Admin/Faculty)', 201, 'Record created'),
     },
     '/api/dashboard/admin': {
-      get: { summary: 'Admin dashboard summary', responses: { 200: { description: 'Admin metrics' } } },
+      get: endpoint('Admin dashboard summary', 200, 'Admin metrics'),
     },
     '/api/dashboard/faculty': {
-      get: { summary: 'Faculty dashboard summary', responses: { 200: { description: 'Faculty metrics' } } },
+      get: endpoint('Faculty dashboard summary', 200, 'Faculty metrics'),
     },
     '/api/dashboard/student': {
-      get: { summary: 'Student dashboard summary', responses: { 200: { description: 'Student metrics' } } },
+      get: endpoint('Student dashboard summary', 200, 'Student metrics'),
     },
   },
 };

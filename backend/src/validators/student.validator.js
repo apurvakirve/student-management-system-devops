@@ -5,6 +5,7 @@ const getPrnRegex = () => new RegExp(process.env.PRN_REGEX || DEFAULT_PRN_REGEX)
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_STATUSES = ['active', 'inactive', 'graduated', 'suspended'];
+const { addSemesterError, addRequiredStringError } = require('./validation-helpers');
 
 const validateCreateStudent = (body) => {
   const errors = [];
@@ -16,26 +17,15 @@ const validateCreateStudent = (body) => {
     errors.push(`Invalid PRN format. Expected pattern: ${process.env.PRN_REGEX || DEFAULT_PRN_REGEX}`);
   }
 
-  if (!body.first_name || typeof body.first_name !== 'string' || !body.first_name.trim()) {
-    errors.push('first_name is required.');
-  }
-
-  if (!body.last_name || typeof body.last_name !== 'string' || !body.last_name.trim()) {
-    errors.push('last_name is required.');
-  }
+  addRequiredStringError(errors, body.first_name, 'first_name is required.', true);
+  addRequiredStringError(errors, body.last_name, 'last_name is required.', true);
 
   if (!body.email || typeof body.email !== 'string' || !EMAIL_REGEX.test(body.email.trim())) {
     errors.push('A valid email is required.');
   }
 
-  if (!body.department || typeof body.department !== 'string' || !body.department.trim()) {
-    errors.push('department is required.');
-  }
-
-  const semester = Number(body.semester);
-  if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-    errors.push('semester must be an integer between 1 and 8.');
-  }
+  addRequiredStringError(errors, body.department, 'department is required.', true);
+  addSemesterError(errors, body.semester);
 
   const admissionYear = Number(body.admission_year);
   if (!Number.isInteger(admissionYear) || admissionYear < 2000 || admissionYear > 2100) {
@@ -61,10 +51,7 @@ const validateUpdateStudent = (body) => {
   }
 
   if (body.semester !== undefined) {
-    const semester = Number(body.semester);
-    if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-      errors.push('semester must be an integer between 1 and 8.');
-    }
+    addSemesterError(errors, body.semester);
   }
 
   if (body.admission_year !== undefined) {

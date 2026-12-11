@@ -1,5 +1,6 @@
 const { supabase } = require('../config/supabase');
 const { calculateAcademicTotals } = require('../utils/grade-calculator');
+const { applyRecordVisibility } = require('../utils/record-visibility');
 
 const ensureFacultyAssigned = async (facultyId, courseId) => {
   const { data: assignment } = await supabase
@@ -92,23 +93,9 @@ const listAcademicRecords = async (requestingUser, filters = {}) => {
   if (filters.academic_year) query = query.eq('academic_year', filters.academic_year.trim());
   if (filters.course_id) query = query.eq('course_id', filters.course_id);
 
-  if (requestingUser.role === 'faculty') {
-    const { data: assignments } = await supabase
-      .from('faculty_courses')
-      .select('course_id')
-      .eq('faculty_id', requestingUser.id);
-    const courseIds = (assignments || []).map((a) => a.course_id);
-    if (courseIds.length === 0) return [];
-    query = query.in('course_id', courseIds);
-  } else if (requestingUser.role === 'student') {
-    const { data: student } = await supabase
-      .from('students')
-      .select('id')
-      .eq('profile_id', requestingUser.id)
-      .maybeSingle();
-    if (!student) return [];
-    query = query.eq('student_id', student.id);
-  }
+  const visibility = await applyRecordVisibility(query, requestingUser);
+  if (!visibility.hasRecords) return [];
+  query = visibility.query;
 
   const { data, error } = await query;
   if (error) {
