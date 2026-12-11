@@ -3,9 +3,22 @@
 const DEFAULT_PRN_REGEX = '^[A-Z0-9-]{6,20}$';
 const getPrnRegex = () => new RegExp(process.env.PRN_REGEX || DEFAULT_PRN_REGEX);
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_STATUSES = ['active', 'inactive', 'graduated', 'suspended'];
 const { addSemesterError, addRequiredStringError } = require('./validation-helpers');
+
+const isValidEmail = (email) => {
+  if (typeof email !== 'string') return false;
+
+  const normalizedEmail = email.trim();
+  if (!normalizedEmail || /\s/.test(normalizedEmail)) return false;
+
+  const atIndex = normalizedEmail.indexOf('@');
+  if (atIndex <= 0 || atIndex !== normalizedEmail.lastIndexOf('@')) return false;
+
+  const domain = normalizedEmail.slice(atIndex + 1);
+  const dotIndex = domain.lastIndexOf('.');
+  return dotIndex > 0 && dotIndex < domain.length - 1;
+};
 
 const validateCreateStudent = (body) => {
   const errors = [];
@@ -20,7 +33,7 @@ const validateCreateStudent = (body) => {
   addRequiredStringError(errors, body.first_name, 'first_name is required.', true);
   addRequiredStringError(errors, body.last_name, 'last_name is required.', true);
 
-  if (!body.email || typeof body.email !== 'string' || !EMAIL_REGEX.test(body.email.trim())) {
+  if (!isValidEmail(body.email)) {
     errors.push('A valid email is required.');
   }
 
@@ -46,7 +59,7 @@ const validateUpdateStudent = (body) => {
     errors.push('PRN cannot be modified through standard student update.');
   }
 
-  if (body.email !== undefined && (typeof body.email !== 'string' || !EMAIL_REGEX.test(body.email.trim()))) {
+  if (body.email !== undefined && !isValidEmail(body.email)) {
     errors.push('email must be a valid email address.');
   }
 

@@ -37,6 +37,15 @@ describe('Student Validators', () => {
     expect(errors.some((e) => e.includes('Invalid PRN format'))).toBe(true);
   });
 
+  test('rejects email addresses with whitespace or multiple at signs', () => {
+    expect(validateCreateStudent({ ...validStudent, email: 'aarav @college.edu' })).toContain(
+      'A valid email is required.'
+    );
+    expect(validateUpdateStudent({ email: 'aarav@@college.edu' })).toContain(
+      'email must be a valid email address.'
+    );
+  });
+
   test('fails when semester is out of range', () => {
     const errors = validateCreateStudent({ ...validStudent, semester: 10 });
     expect(errors).toContain('semester must be an integer between 1 and 8.');

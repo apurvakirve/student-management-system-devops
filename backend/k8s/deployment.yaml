@@ -21,6 +21,7 @@ spec:
         app: student-management-backend
     spec:
       restartPolicy: Always
+      automountServiceAccountToken: false
       containers:
         - name: student-management-backend
           image: ak3806/student-management-backend:latest
@@ -36,6 +37,7 @@ spec:
             requests:
               cpu: "100m"
               memory: "128Mi"
+              ephemeral-storage: "256Mi"
             limits:
               cpu: "250m"
               memory: "256Mi"
