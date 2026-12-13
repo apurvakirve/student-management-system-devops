@@ -53,6 +53,20 @@ pipeline {
       }
     }
 
+    stage('SonarQube Analysis') {
+      steps {
+        echo '=== Stage 5: Running SonarQube Analysis ==='
+        dir('backend') {
+          script {
+            def scannerHome = tool 'SonarScanner'
+            withSonarQubeEnv('SonarQube-Local') {
+              bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
+            }
+          }
+        }
+      }
+    }
+
     stage('Docker Build') {
       steps {
         echo "=== Stage 5: Building Docker Image ${IMAGE_NAME}:${BUILD_NUMBER} ==="

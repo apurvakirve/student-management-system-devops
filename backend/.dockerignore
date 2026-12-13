@@ -12,3 +12,5 @@ sql
 .DS_Store
 Thumbs.db
 README.md
+sonar-project.properties
+.scannerwork
