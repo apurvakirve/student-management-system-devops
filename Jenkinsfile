@@ -59,7 +59,7 @@ pipeline {
         dir('backend') {
           script {
             def scannerHome = tool 'SonarScanner'
-            withSonarQubeEnv('SonarQube-Local') {
+            withSonarQubeEnv() {
               bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
             }
           }
