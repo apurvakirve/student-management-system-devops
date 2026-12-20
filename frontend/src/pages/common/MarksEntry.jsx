@@ -39,7 +39,7 @@ export default function MarksEntry() {
     return null;
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); }, [courseId, year]);
+  useEffect(() => { void load(); }, [courseId, year]);
 
   const edit = (i, key, value) => setRows((rs) => rs.map((r, idx) => (idx === i ? { ...r, [key]: value } : r)));
 
@@ -52,7 +52,7 @@ export default function MarksEntry() {
       });
       if (res.errors.length) toast.error(`${res.saved} saved, ${res.errors.length} failed: ${res.errors[0].message}`);
       else toast.success(`Marks saved for ${res.saved} students`);
-      load();
+      await load();
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {

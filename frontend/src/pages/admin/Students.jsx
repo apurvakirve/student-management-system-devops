@@ -90,8 +90,8 @@ export default function AdminStudents() {
   return (
     <>
       <PageHeader title="Students" subtitle="Registration records">
-        <button className="btn btn-outline-primary" onClick={() => download('/reports/students', {}, 'students.csv').catch((e) => toast.error(errorMessage(e)))}>Export CSV</button>
-        <button className="btn btn-primary" onClick={() => { setCreated(null); setErrors({}); setModal(true); }}>Register student</button>
+        <button type="button" className="btn btn-outline-primary" onClick={() => download('/reports/students', {}, 'students.csv').catch((e) => toast.error(errorMessage(e)))}>Export CSV</button>
+        <button type="button" className="btn btn-primary" onClick={() => { setCreated(null); setErrors({}); setModal(true); }}>Register student</button>
       </PageHeader>
 
       <div className="panel">
@@ -118,7 +118,7 @@ export default function AdminStudents() {
                     <td><ActiveBadge active={s.is_active} /></td>
                     <td className="text-end text-nowrap">
                       <Link className="btn btn-sm btn-outline-primary me-1" to={`/admin/students/${s.id}`}>Open</Link>
-                      <button className={`btn btn-sm btn-outline-${s.is_active ? 'danger' : 'success'}`} onClick={() => toggle(s)}>{s.is_active ? 'Deactivate' : 'Reactivate'}</button>
+                      <button type="button" className={`btn btn-sm btn-outline-${s.is_active ? 'danger' : 'success'}`} onClick={() => toggle(s)}>{s.is_active ? 'Deactivate' : 'Reactivate'}</button>
                     </td>
                   </tr>
                 ))}
@@ -131,7 +131,7 @@ export default function AdminStudents() {
 
       {modal && (
         <Modal title={created ? 'Student registered' : 'Register student'} onClose={() => setModal(false)}
-          footer={created ? <button className="btn btn-primary" onClick={() => setModal(false)}>Done</button> : <><button className="btn btn-light" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary" form="student-form" disabled={busy}>{busy ? 'Registering...' : 'Register student'}</button></>}>
+          footer={created ? <button type="button" className="btn btn-primary" onClick={() => setModal(false)}>Done</button> : <><button type="button" className="btn btn-light" onClick={() => setModal(false)}>Cancel</button><button type="submit" className="btn btn-primary" form="student-form" disabled={busy}>{busy ? 'Registering...' : 'Register student'}</button></>}>
           {created ? (
             <div className="alert alert-success mb-0">
               <p className="mb-1"><strong>{created.full_name}</strong> now has PRN <strong>{created.prn}</strong>.</p>
