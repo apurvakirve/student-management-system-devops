@@ -79,7 +79,7 @@ export default function MarksEntry() {
 
       {courseId && (
         <div className="panel">
-          <div className="panel-head"><h2>Students ({rows.length})</h2><button className="btn btn-primary" onClick={save} disabled={saving || !rows.length}>{saving ? 'Saving...' : 'Save all marks'}</button></div>
+          <div className="panel-head"><h2>Students ({rows.length})</h2><button type="button" className="btn btn-primary" onClick={save} disabled={saving || !rows.length}>{saving ? 'Saving...' : 'Save all marks'}</button></div>
           <StateBlock loading={busy} error={loadError} empty={!rows.length} emptyText="No students are enrolled in this course for that academic year." onRetry={load}>
             <div className="table-wrap">
               <table className="table">

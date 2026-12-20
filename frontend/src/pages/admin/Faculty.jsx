@@ -70,7 +70,7 @@ export default function AdminFaculty() {
   return (
     <>
       <PageHeader title="Faculty" subtitle="Faculty accounts and course load">
-        <button className="btn btn-primary" onClick={() => { setCreated(null); setErrors({}); setModal(true); }}>Add faculty</button>
+        <button type="button" className="btn btn-primary" onClick={() => { setCreated(null); setErrors({}); setModal(true); }}>Add faculty</button>
       </PageHeader>
       <div className="panel">
         <div className="panel-head"><input className="form-control" style={{ maxWidth: 320 }} placeholder="Search by name, code or email" aria-label="Search faculty" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
@@ -79,7 +79,7 @@ export default function AdminFaculty() {
             <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Phone</th><th>Courses</th><th>Status</th><th /></tr></thead>
             <tbody>{data?.data?.map((f) => (
               <tr key={f.id}><td><span className="pill pill-prn">{f.faculty_code}</span></td><td><span className="fw-semibold text-dark">{f.full_name}</span><div className="small text-muted">{f.email}</div></td><td><span className="pill pill-dept">{f.department}</span></td><td>{f.phone || '-'}</td><td><span className="pill pill-sem">{f.assigned_courses} courses</span></td><td><ActiveBadge active={f.is_active} /></td>
-                <td className="text-end"><button className={`btn btn-sm btn-outline-${f.is_active ? 'danger' : 'success'}`} onClick={() => toggle(f)}>{f.is_active ? 'Deactivate' : 'Reactivate'}</button></td></tr>
+                <td className="text-end"><button type="button" className={`btn btn-sm btn-outline-${f.is_active ? 'danger' : 'success'}`} onClick={() => toggle(f)}>{f.is_active ? 'Deactivate' : 'Reactivate'}</button></td></tr>
             ))}</tbody>
           </table></div>
           <Pagination pagination={data?.pagination} onPage={setPage} />
@@ -88,7 +88,7 @@ export default function AdminFaculty() {
 
       {modal && (
         <Modal title={created ? 'Faculty account created' : 'Add faculty'} onClose={() => setModal(false)}
-          footer={created ? <button className="btn btn-primary" onClick={() => setModal(false)}>Done</button> : <><button className="btn btn-light" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary" form="faculty-form">Create account</button></>}>
+          footer={created ? <button type="button" className="btn btn-primary" onClick={() => setModal(false)}>Done</button> : <><button type="button" className="btn btn-light" onClick={() => setModal(false)}>Cancel</button><button type="submit" className="btn btn-primary" form="faculty-form">Create account</button></>}>
           {created ? (
             <div className="alert alert-success mb-0">
               <p className="mb-1"><strong>{created.full_name}</strong> is registered as <strong>{created.faculty_code}</strong>.</p>

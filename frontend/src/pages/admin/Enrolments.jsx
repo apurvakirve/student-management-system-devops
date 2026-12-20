@@ -23,7 +23,7 @@ export default function AdminEnrolments() {
   return (
     <>
       <PageHeader title="Course enrolments" subtitle="Who is studying what, this academic year">
-        <button className="btn btn-primary" onClick={() => setModal(true)}>Enrol students</button>
+        <button type="button" className="btn btn-primary" onClick={() => setModal(true)}>Enrol students</button>
       </PageHeader>
       <div className="panel">
         <div className="panel-head">
@@ -40,7 +40,7 @@ export default function AdminEnrolments() {
             <thead><tr><th>PRN</th><th>Student</th><th>Course</th><th>Sem</th><th>Year</th><th /></tr></thead>
             <tbody>{data?.data?.map((e) => (
               <tr key={e.id}><td><span className="pill pill-prn">{e.students?.prn}</span></td><td className="fw-medium">{e.students?.full_name}</td><td><span className="pill pill-dept me-1">{e.courses?.course_code}</span> {e.courses?.course_name}</td><td><span className="pill pill-sem">Sem {e.semester}</span></td><td>{e.academic_year}</td>
-                <td className="text-end"><button className="btn btn-sm btn-outline-danger" onClick={() => drop(e)}>Drop</button></td></tr>
+                <td className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => drop(e)}>Drop</button></td></tr>
             ))}</tbody>
           </table></div>
           <Pagination pagination={data?.pagination} onPage={setPage} />
@@ -75,7 +75,7 @@ function EnrolModal({ courses, defaultYear, onClose }) {
   };
 
   return (
-    <Modal wide title="Enrol students" onClose={() => onClose(false)} footer={<><button className="btn btn-light" onClick={() => onClose(false)}>Cancel</button><button className="btn btn-primary" disabled={!courseId || !ids.length} onClick={submit}>Enrol {ids.length || ''} students</button></>}>
+    <Modal wide title="Enrol students" onClose={() => onClose(false)} footer={<><button type="button" className="btn btn-light" onClick={() => onClose(false)}>Cancel</button><button type="button" className="btn btn-primary" disabled={!courseId || !ids.length} onClick={submit}>Enrol {ids.length || ''} students</button></>}>
       <div className="row">
         <div className="col-md-8"><Field label="Course"><select className="form-select" value={courseId} onChange={(e) => setCourseId(e.target.value)}><option value="">Choose a course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.course_code} - {c.course_name} (Sem {c.semester})</option>)}</select></Field></div>
         <div className="col-md-4"><Field label="Academic year"><input className="form-control" value={year} onChange={(e) => setYear(e.target.value)} /></Field></div>

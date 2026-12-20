@@ -44,7 +44,7 @@ export default function AdminCourses() {
   return (
     <>
       <PageHeader title="Courses" subtitle="Catalogue, departments and faculty assignment">
-        <button className="btn btn-primary" onClick={() => open(null)}>Create course</button>
+        <button type="button" className="btn btn-primary" onClick={() => open(null)}>Create course</button>
       </PageHeader>
       <div className="panel">
         <div className="panel-head">
@@ -62,9 +62,9 @@ export default function AdminCourses() {
                 <td>{c.faculty_courses?.length ? c.faculty_courses.map((fc) => `${fc.faculty?.full_name} (${fc.academic_year})`).join(', ') : <span className="text-muted">Not assigned</span>}</td>
                 <td><ActiveBadge active={c.is_active} /></td>
                 <td className="text-end text-nowrap">
-                  <button className="btn btn-sm btn-outline-primary me-1" onClick={() => setAssign(c)}>Faculty</button>
-                  <button className="btn btn-sm btn-outline-secondary me-1" onClick={() => open(c)}>Edit</button>
-                  {c.is_active && <button className="btn btn-sm btn-outline-danger" onClick={() => deactivate(c)}>Deactivate</button>}
+                  <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => setAssign(c)}>Faculty</button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => open(c)}>Edit</button>
+                  {c.is_active && <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => deactivate(c)}>Deactivate</button>}
                 </td></tr>
             ))}</tbody>
           </table></div>
@@ -73,7 +73,7 @@ export default function AdminCourses() {
       </div>
 
       {edit && (
-        <Modal title={edit.id ? 'Edit course' : 'Create course'} onClose={() => setEdit(null)} footer={<><button className="btn btn-light" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary" form="course-form">Save course</button></>}>
+        <Modal title={edit.id ? 'Edit course' : 'Create course'} onClose={() => setEdit(null)} footer={<><button type="button" className="btn btn-light" onClick={() => setEdit(null)}>Cancel</button><button type="submit" className="btn btn-primary" form="course-form">Save course</button></>}>
           <form id="course-form" onSubmit={save}>
             <div className="row">
               <div className="col-md-4"><Field label="Course code"><input className="form-control" required value={form.course_code} onChange={set('course_code')} /></Field></div>
@@ -106,15 +106,15 @@ function AssignFaculty({ course, onClose }) {
   };
 
   return (
-    <Modal title={`Faculty for ${course.course_code}`} onClose={onClose} footer={<button className="btn btn-primary" onClick={onClose}>Done</button>}>
+    <Modal title={`Faculty for ${course.course_code}`} onClose={onClose} footer={<button type="button" className="btn btn-primary" onClick={onClose}>Done</button>}>
       <div className="row g-2 align-items-end mb-3">
         <div className="col-md-6"><Field label="Faculty member"><select className="form-select" value={facultyId} onChange={(e) => setFacultyId(e.target.value)}><option value="">Choose</option>{faculty.data?.data?.filter((f) => f.is_active).map((f) => <option key={f.id} value={f.id}>{f.full_name} ({f.faculty_code})</option>)}</select></Field></div>
         <div className="col-md-3"><Field label="Academic year"><input className="form-control" value={year} onChange={(e) => setYear(e.target.value)} /></Field></div>
-        <div className="col-md-3 mb-3"><button className="btn btn-primary w-100" disabled={!facultyId} onClick={add}>Assign</button></div>
+        <div className="col-md-3 mb-3"><button type="button" className="btn btn-primary w-100" disabled={!facultyId} onClick={add}>Assign</button></div>
       </div>
       <h3 className="fs-6">Current assignments</h3>
       {assignments.length ? (
-        <ul className="list-group">{assignments.map((a) => <li key={a.id} className="list-group-item d-flex justify-content-between align-items-center">{a.faculty?.full_name} <span className="text-muted small">{a.academic_year}</span><button className="btn btn-sm btn-outline-danger" onClick={() => remove(a)}>Remove</button></li>)}</ul>
+        <ul className="list-group">{assignments.map((a) => <li key={a.id} className="list-group-item d-flex justify-content-between align-items-center">{a.faculty?.full_name} <span className="text-muted small">{a.academic_year}</span><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => remove(a)}>Remove</button></li>)}</ul>
       ) : <p className="text-muted mb-0">No faculty assigned yet.</p>}
     </Modal>
   );

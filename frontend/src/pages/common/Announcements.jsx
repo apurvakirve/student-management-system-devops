@@ -33,7 +33,7 @@ export default function Announcements({ canPost }) {
   return (
     <>
       <PageHeader title="Announcements" subtitle="Notices from the college office and faculty">
-        {canPost && <button className="btn btn-primary" onClick={() => setOpen(true)}>New announcement</button>}
+        {canPost && <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>New announcement</button>}
       </PageHeader>
       <StateBlock loading={loading} error={error} empty={!data?.data?.length} emptyText="No announcements yet." onRetry={reload}>
         {data?.data?.map((a) => (
@@ -44,14 +44,14 @@ export default function Announcements({ canPost }) {
             </div>
             <div className="panel-body d-flex justify-content-between gap-3">
               <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>{a.message}</p>
-              {canPost && <button className="btn btn-sm btn-outline-danger align-self-start" onClick={() => remove(a)}>Delete</button>}
+              {canPost && <button type="button" className="btn btn-sm btn-outline-danger align-self-start" onClick={() => remove(a)}>Delete</button>}
             </div>
           </article>
         ))}
       </StateBlock>
 
       {open && (
-        <Modal title="New announcement" onClose={() => setOpen(false)} footer={<><button className="btn btn-light" onClick={() => setOpen(false)}>Cancel</button><button className="btn btn-primary" form="ann-form">Post announcement</button></>}>
+        <Modal title="New announcement" onClose={() => setOpen(false)} footer={<><button type="button" className="btn btn-light" onClick={() => setOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary" form="ann-form">Post announcement</button></>}>
           <form id="ann-form" onSubmit={submit}>
             <Field label="Title"><input className="form-control" required minLength={3} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
             <Field label="Message"><textarea className="form-control" rows="5" required minLength={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>

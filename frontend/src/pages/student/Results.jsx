@@ -9,7 +9,7 @@ export default function StudentResults() {
   return (
     <>
       <PageHeader title="Results" subtitle="Internal and examination marks, grades and GPA">
-        <button className="btn btn-outline-primary" onClick={() => window.print()}>Print results</button>
+        <button type="button" className="btn btn-outline-primary" onClick={() => window.print()}>Print results</button>
       </PageHeader>
       <StateBlock loading={loading} error={error} empty={data && !data.semesters.length} emptyText="No results are published yet." onRetry={reload}>
         {data && (

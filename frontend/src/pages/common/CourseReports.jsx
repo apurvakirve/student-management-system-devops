@@ -21,8 +21,8 @@ export default function CourseReports({ admin }) {
   return (
     <>
       <PageHeader title="Course reports" subtitle="Marks, grade spread and pass rate for one course">
-        {courseId && <button className="btn btn-outline-primary" onClick={exportCsv}>Download CSV</button>}
-        {admin && <button className="btn btn-outline-primary" onClick={() => download('/reports/students', {}, 'students.csv').catch((e) => toast.error(errorMessage(e)))}>Export all students</button>}
+        {courseId && <button type="button" className="btn btn-outline-primary" onClick={exportCsv}>Download CSV</button>}
+        {admin && <button type="button" className="btn btn-outline-primary" onClick={() => download('/reports/students', {}, 'students.csv').catch((e) => toast.error(errorMessage(e)))}>Export all students</button>}
       </PageHeader>
 
       <div className="panel mb-4"><div className="panel-body row g-3">
@@ -72,7 +72,7 @@ function SemesterReport({ toast }) {
           <div className="col-md-2"><Field label="Semester"><input type="number" min="1" max="12" className="form-control" value={filters.semester} onChange={(e) => setFilters({ ...filters, semester: e.target.value })} /></Field></div>
           <div className="col-md-3"><Field label="Academic year"><input className="form-control" value={filters.academic_year} onChange={(e) => setFilters({ ...filters, academic_year: e.target.value })} /></Field></div>
           <div className="col-md-4"><Field label="Department"><select className="form-select" value={filters.department} onChange={(e) => setFilters({ ...filters, department: e.target.value })}><option value="">All departments</option>{DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}</select></Field></div>
-          <div className="col-md-3 mb-3 d-flex gap-2"><button className="btn btn-primary" disabled={!filters.semester} onClick={run}>Show</button>{rows && <button className="btn btn-outline-primary" onClick={() => download('/reports/semester', { ...filters, format: 'csv' }, 'semester-performance.csv')}>CSV</button>}</div>
+          <div className="col-md-3 mb-3 d-flex gap-2"><button type="button" className="btn btn-primary" disabled={!filters.semester} onClick={run}>Show</button>{rows && <button type="button" className="btn btn-outline-primary" onClick={() => download('/reports/semester', { ...filters, format: 'csv' }, 'semester-performance.csv')}>CSV</button>}</div>
         </div>
         {rows && (rows.length ? (
           <div className="table-wrap"><table className="table"><thead><tr><th>Rank</th><th>PRN</th><th>Name</th><th>Department</th><th>Subjects</th><th>SGPA</th></tr></thead>

@@ -120,7 +120,7 @@ export default function AdminStudentDetail() {
                 <div className="col-md-2"><Field label="Semester"><input type="number" min="1" max="12" className="form-control" value={form.semester} onChange={set('semester')} /></Field></div>
                 <div className="col-md-3"><Field label="Division"><input className="form-control" value={form.division} onChange={set('division')} /></Field></div>
               </div>
-              <button className="btn btn-primary">Save registration</button></div>
+              <button type="submit" className="btn btn-primary">Save registration</button></div>
             </form>
 
             <PersonalDetailsPanel studentId={id} studentName={student.data.full_name} isAdmin />

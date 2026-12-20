@@ -36,7 +36,7 @@ export function StateBlock({ loading, error, empty, emptyText = 'Nothing to show
     return (
       <div className="alert alert-danger d-flex justify-content-between align-items-center m-3">
         <span>{error}</span>
-        {onRetry && <button className="btn btn-sm btn-outline-danger" onClick={onRetry}>Try again</button>}
+        {onRetry && <button type="button" className="btn btn-sm btn-outline-danger" onClick={onRetry}>Try again</button>}
       </div>
     );
   }
@@ -51,8 +51,8 @@ export function Pagination({ pagination, onPage }) {
     <div className="d-flex justify-content-between align-items-center p-3 border-top flex-wrap gap-2">
       <small className="text-muted">{total} records, page {page} of {totalPages}</small>
       <div className="btn-group">
-        <button className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
-        <button className="btn btn-sm btn-outline-secondary" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>Next</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>Next</button>
       </div>
     </div>
   );
@@ -65,9 +65,16 @@ export function Modal({ title, onClose, children, footer, wide }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="modal-backdrop-lite" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal-card ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <header><h2>{title}</h2><button className="btn-close" aria-label="Close" onClick={onClose} /></header>
+    <div className="modal-backdrop-lite">
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="border-0 bg-transparent p-0"
+        style={{ position: 'fixed', inset: 0 }}
+        onClick={onClose}
+      />
+      <div className={`modal-card ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} style={{ position: 'relative', zIndex: 1 }}>
+        <header><h2>{title}</h2><button type="button" className="btn-close" aria-label="Close" onClick={onClose} /></header>
         <div className="body">{children}</div>
         {footer && <footer>{footer}</footer>}
       </div>

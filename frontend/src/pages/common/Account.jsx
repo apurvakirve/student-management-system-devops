@@ -99,7 +99,7 @@ export default function Account() {
                     onBlur={() => setProfileErrors((p) => ({ ...p, phone: validatePhone(profile.phone, { required: false, label: 'Phone number' }) }))}
                   />
                 </Field>
-                <button className="btn btn-primary">Save profile</button>
+                <button type="submit" className="btn btn-primary">Save profile</button>
               </div>
             </form>
           </div>
@@ -111,7 +111,7 @@ export default function Account() {
               <Field label="Current password"><input type="password" className="form-control" autoComplete="current-password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} required /></Field>
               <Field label="New password" hint="At least 8 characters with a letter and a number."><input type="password" className="form-control" autoComplete="new-password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} required minLength={8} /></Field>
               <Field label="Confirm new password"><input type="password" className="form-control" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required /></Field>
-              <button className="btn btn-primary" disabled={busy}>{busy ? 'Updating...' : 'Update password'}</button>
+              <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Updating...' : 'Update password'}</button>
             </div>
           </form>
         </div>

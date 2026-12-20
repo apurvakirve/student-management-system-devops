@@ -68,7 +68,7 @@ export default function Layout() {
           <span className="brand-mark" style={{ width: 32, height: 32, borderRadius: 8 }}><GradCapIcon size={17} /></span>
           <span className="brand-font text-white fw-bold">CampusSMS</span>
         </div>
-        <button className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <button type="button" className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1" onClick={() => setOpen(!open)} aria-expanded={open}>
           <MenuIcon size={16} /> Menu
         </button>
       </div>
@@ -99,7 +99,7 @@ export default function Layout() {
               <span>{user.prn || user.faculty_code || user.email}</span>
             </div>
           </div>
-          <button className="btn signout-btn" onClick={signOut}>
+          <button type="button" className="btn signout-btn" onClick={signOut}>
             <LogoutIcon size={15} />
             Sign out
           </button>

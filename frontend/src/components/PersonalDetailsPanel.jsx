@@ -183,7 +183,7 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
                 </Field>
               </div>
             </div>
-            <button className="btn btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save details'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save details'}</button>
           </form>
         </StateBlock>
       </div>
@@ -240,7 +240,7 @@ export function DocumentsPanel({ studentId }) {
                   <td><a href={d.url} target="_blank" rel="noreferrer">{d.file_name}</a></td>
                   <td>{d.doc_type}</td>
                   <td>{formatDate(d.uploaded_at)}</td>
-                  <td className="text-end"><button className="btn btn-sm btn-outline-danger" onClick={() => remove(d)}>Delete</button></td>
+                  <td className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => remove(d)}>Delete</button></td>
                 </tr>
               ))}
             </tbody>

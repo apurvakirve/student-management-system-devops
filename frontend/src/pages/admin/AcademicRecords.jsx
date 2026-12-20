@@ -46,14 +46,14 @@ export default function AdminRecords() {
             <tbody>{data?.data?.map((r) => (
               <tr key={r.id}><td><span className="pill pill-prn">{r.students?.prn}</span></td><td><Link className="fw-medium text-decoration-none" to={`/admin/students/${r.student_id}`}>{r.students?.full_name}</Link></td><td><span className="pill pill-dept">{r.courses?.course_code}</span></td><td><span className="pill pill-sem">Sem {r.semester}</span></td>
                 <td>{r.internal_marks ?? '-'}</td><td>{r.external_marks ?? '-'}</td><td>{r.total_marks ?? '-'}</td><td><GradeBadge grade={r.grade} /></td>
-                <td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => open(r)}>Edit</button></td></tr>
+                <td className="text-end"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => open(r)}>Edit</button></td></tr>
             ))}</tbody>
           </table></div>
           <Pagination pagination={data?.pagination} onPage={setPage} />
         </StateBlock>
       </div>
       {edit && (
-        <Modal title={`Edit marks - ${edit.students?.full_name}`} onClose={() => setEdit(null)} footer={<><button className="btn btn-light" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary" form="mark-form">Save marks</button></>}>
+        <Modal title={`Edit marks - ${edit.students?.full_name}`} onClose={() => setEdit(null)} footer={<><button type="button" className="btn btn-light" onClick={() => setEdit(null)}>Cancel</button><button type="submit" className="btn btn-primary" form="mark-form">Save marks</button></>}>
           <form id="mark-form" onSubmit={save}>
             <p className="text-muted">{edit.courses?.course_code} {edit.courses?.course_name}, {edit.academic_year}</p>
             <div className="row">

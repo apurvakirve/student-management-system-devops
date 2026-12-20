@@ -110,7 +110,7 @@ export default function Login() {
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
             </div>
-            <button className="btn btn-primary w-100 py-2" disabled={busy || !form.email || !form.password}>
+            <button type="submit" className="btn btn-primary w-100 py-2" disabled={busy || !form.email || !form.password}>
               {busy ? 'Signing in...' : 'Sign in'}
             </button>
           </form>

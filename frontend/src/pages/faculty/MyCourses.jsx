@@ -31,12 +31,12 @@ export default function FacultyCourses() {
           <div key={c.id} className="panel mb-3">
             <div className="panel-head">
               <div><h2>{c.course_code} - {c.course_name}</h2><small className="text-muted">Semester {c.semester}, {c.credits} credits, {c.department}</small></div>
-              <div className="d-flex gap-2"><Link to="/faculty/attendance" className="btn btn-sm btn-outline-primary">Attendance</Link><button className="btn btn-sm btn-primary" onClick={() => toggle(c)}>{openId === c.id ? 'Hide students' : 'View students'}</button></div>
+              <div className="d-flex gap-2"><Link to="/faculty/attendance" className="btn btn-sm btn-outline-primary">Attendance</Link><button type="button" className="btn btn-sm btn-primary" onClick={() => toggle(c)}>{openId === c.id ? 'Hide students' : 'View students'}</button></div>
             </div>
             {openId === c.id && (
               <StateBlock loading={students.loading} error={students.error} empty={!students.rows.length} emptyText="No students enrolled yet.">
                 <div className="table-wrap"><table className="table"><thead><tr><th>PRN</th><th>Name</th><th>Division</th><th>Year</th><th /></tr></thead>
-                  <tbody>{students.rows.map((e) => <tr key={e.id}><td>{e.students?.prn}</td><td>{e.students?.full_name}</td><td>{e.students?.division || '-'}</td><td>{e.academic_year}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => view(e.student_id)}>Details</button></td></tr>)}</tbody></table></div>
+                  <tbody>{students.rows.map((e) => <tr key={e.id}><td>{e.students?.prn}</td><td>{e.students?.full_name}</td><td>{e.students?.division || '-'}</td><td>{e.academic_year}</td><td className="text-end"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => view(e.student_id)}>Details</button></td></tr>)}</tbody></table></div>
               </StateBlock>
             )}
           </div>
@@ -44,9 +44,16 @@ export default function FacultyCourses() {
       </StateBlock>
 
       {profile && (
-        <div className="modal-backdrop-lite" onMouseDown={(e) => e.target === e.currentTarget && setProfile(null)}>
-          <div className="modal-card" role="dialog" aria-modal="true">
-            <header><h2>Student details</h2><button className="btn-close" aria-label="Close" onClick={() => setProfile(null)} /></header>
+        <div className="modal-backdrop-lite">
+          <button
+            type="button"
+            aria-label="Close modal"
+            className="border-0 bg-transparent p-0"
+            style={{ position: 'fixed', inset: 0 }}
+            onClick={() => setProfile(null)}
+          />
+          <div className="modal-card" role="dialog" aria-modal="true" style={{ position: 'relative', zIndex: 1 }}>
+            <header><h2>Student details</h2><button type="button" className="btn-close" aria-label="Close" onClick={() => setProfile(null)} /></header>
             <div className="body">
               {profile.error ? <div className="alert alert-danger mb-0">{profile.error}</div> : (
                 <div className="d-flex gap-3 align-items-center">
