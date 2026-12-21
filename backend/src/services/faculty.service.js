@@ -1,10 +1,11 @@
 const { getAdminSupabaseClient } = require('../config/supabase');
 const { initialFacultyPassword } = require('../config/environment');
 
-const createFaculty = async ({ email, full_name: fullName, faculty_code: facultyCode, department }) => {
-  if (!initialFacultyPassword || initialFacultyPassword.length < 8) {
-    const err = new Error('INITIAL_FACULTY_PASSWORD must be configured with at least 8 characters.');
-    err.statusCode = 503;
+const createFaculty = async ({ email, full_name: fullName, faculty_code: facultyCode, department, password }) => {
+  const loginPassword = typeof password === 'string' && password.trim() ? password.trim() : initialFacultyPassword;
+  if (!loginPassword || loginPassword.length < 8) {
+    const err = new Error('Login password must be at least 8 characters.');
+    err.statusCode = 400;
     throw err;
   }
 
@@ -15,7 +16,7 @@ const createFaculty = async ({ email, full_name: fullName, faculty_code: faculty
   try {
     const { data: authData, error: authError } = await adminSupabase.auth.admin.createUser({
       email: normalizedEmail,
-      password: initialFacultyPassword,
+      password: loginPassword,
       email_confirm: true,
       user_metadata: { full_name: fullName.trim(), role: 'faculty' },
     });
@@ -49,7 +50,7 @@ const createFaculty = async ({ email, full_name: fullName, faculty_code: faculty
         department: department.trim(),
         assigned_courses: [],
       })
-      .select('*, profiles:id(email, full_name, role, is_active)')
+      .select('*, profiles!faculty_id_fkey(email, full_name, role, is_active)')
       .single();
 
     if (error || !data) {

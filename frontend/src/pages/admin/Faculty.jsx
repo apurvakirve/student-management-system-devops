@@ -7,7 +7,7 @@ import { errorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { DEPARTMENTS } from '../../utils/constants';
 
-const blank = () => ({ email: '', full_name: '', faculty_code: '', department: DEPARTMENTS[0] });
+const blank = () => ({ email: '', full_name: '', faculty_code: '', department: DEPARTMENTS[0], password: '' });
 
 export default function AdminFaculty() {
   const toast = useToast();
@@ -29,12 +29,13 @@ export default function AdminFaculty() {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) &&
     form.full_name.trim() &&
     form.faculty_code.trim() &&
-    form.department.trim();
+    form.department.trim() &&
+    form.password.trim().length >= 8;
 
   const submit = async (event) => {
     event.preventDefault();
     if (!validForm()) {
-      toast.error('Enter a valid email, full name, faculty code, and department.');
+      toast.error('Enter a valid email, full name, faculty code, department, and a password of at least 8 characters.');
       return;
     }
     setBusy(true);
@@ -44,6 +45,7 @@ export default function AdminFaculty() {
         full_name: form.full_name.trim(),
         faculty_code: form.faculty_code.trim(),
         department: form.department,
+        password: form.password.trim(),
       });
       setCreated(facultyRecord);
       setForm(blank());
@@ -99,12 +101,13 @@ export default function AdminFaculty() {
           {created ? (
             <div className="alert alert-success mb-0">
               <p className="mb-1"><strong>{created.profiles?.full_name}</strong> has faculty code <strong>{created.faculty_code}</strong>.</p>
-              <p className="mb-0">Share the faculty initial password configured by the administrator. The faculty member must change it at first login.</p>
+              <p className="mb-0">Share the login password you entered with the faculty member. They can change it anytime from their Account page.</p>
             </div>
           ) : (
             <form id="faculty-form" onSubmit={submit}>
               <Field label="Full name"><input className="form-control" required value={form.full_name} onChange={set('full_name')} /></Field>
               <Field label="Email"><input type="email" className="form-control" required value={form.email} onChange={set('email')} /></Field>
+              <Field label="Login password"><input type="password" className="form-control" minLength={8} placeholder="Minimum 8 characters" required value={form.password} onChange={set('password')} /></Field>
               <Field label="Faculty code">
                 <input className="form-control" required value={form.faculty_code} onChange={set('faculty_code')} />
               </Field>

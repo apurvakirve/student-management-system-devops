@@ -5,9 +5,13 @@ const { initialStudentPassword } = require('../config/environment');
  * Registers a new student with a mandatory, college-issued PRN.
  */
 const createStudent = async (payload) => {
-  if (!initialStudentPassword || initialStudentPassword.length < 8) {
-    const err = new Error('INITIAL_STUDENT_PASSWORD must be configured with at least 8 characters.');
-    err.statusCode = 503;
+  const loginPassword =
+    typeof payload.password === 'string' && payload.password.trim()
+      ? payload.password.trim()
+      : initialStudentPassword;
+  if (!loginPassword || loginPassword.length < 8) {
+    const err = new Error('Login password must be at least 8 characters.');
+    err.statusCode = 400;
     throw err;
   }
 
@@ -47,7 +51,7 @@ const createStudent = async (payload) => {
     const fullName = [first_name, middle_name, last_name].filter(Boolean).map((part) => part.trim()).join(' ');
     const { data: authData, error: authError } = await adminSupabase.auth.admin.createUser({
       email: normalizedEmail,
-      password: initialStudentPassword,
+      password: loginPassword,
       email_confirm: true,
       user_metadata: { full_name: fullName, role: 'student' },
     });

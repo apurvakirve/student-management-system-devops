@@ -49,6 +49,10 @@ const validateCreateStudent = (body) => {
     errors.push(`status must be one of: ${VALID_STATUSES.join(', ')}.`);
   }
 
+  if (body.password !== undefined && (typeof body.password !== 'string' || body.password.trim().length < 8)) {
+    errors.push('password must be at least 8 characters.');
+  }
+
   return errors;
 };
 
@@ -76,6 +80,10 @@ const validateUpdateStudent = (body) => {
 
   if (body.status !== undefined && !VALID_STATUSES.includes(body.status)) {
     errors.push(`status must be one of: ${VALID_STATUSES.join(', ')}.`);
+  }
+
+  if (body.password !== undefined && (typeof body.password !== 'string' || body.password.trim().length < 8)) {
+    errors.push('password must be at least 8 characters.');
   }
 
   return errors;

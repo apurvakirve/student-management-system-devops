@@ -23,6 +23,7 @@ const blank = () => ({
   middle_name: '',
   last_name: '',
   email: '',
+  password: '',
   department: DEPARTMENTS[0],
   semester: 1,
   admission_year: new Date().getFullYear(),
@@ -58,6 +59,7 @@ export default function AdminStudents() {
     first_name: validateName(f.first_name, { required: true, label: 'First name' }),
     last_name: validateName(f.last_name, { required: true, label: 'Last name' }),
     email: validateEmail(f.email, { required: true, label: 'Email' }),
+    password: f.password.trim().length >= 8 ? '' : 'Password must be at least 8 characters.',
     admission_year: Number.isInteger(Number(f.admission_year)) && Number(f.admission_year) >= 2000 && Number(f.admission_year) <= 2100
       ? ''
       : 'Admission year must be between 2000 and 2100.',
@@ -77,6 +79,7 @@ export default function AdminStudents() {
         middle_name: form.middle_name.trim() || null,
         last_name: form.last_name.trim(),
         email: form.email.trim(),
+        password: form.password.trim(),
         semester: Number(form.semester),
         admission_year: Number(form.admission_year),
       });
@@ -152,7 +155,7 @@ export default function AdminStudents() {
           {created ? (
             <div className="alert alert-success mb-0">
               <p className="mb-1"><strong>{studentName(created)}</strong> is registered with PRN <strong>{created.prn}</strong>.</p>
-              <p className="mb-0">Share the student initial password configured by the administrator. The student must change it at first login.</p>
+              <p className="mb-0">Share the login password you entered with the student. They can change it anytime from their Account page.</p>
             </div>
           ) : (
             <form id="student-form" onSubmit={submit} noValidate>
@@ -194,6 +197,19 @@ export default function AdminStudents() {
                       value={form.email}
                       onChange={set('email')}
                       onBlur={() => setErrors((p) => ({ ...p, email: validateEmail(form.email, { required: true, label: 'Email' }) }))}
+                    />
+                  </Field>
+                </div>
+                <div className="col-md-4">
+                  <Field label="Login password" error={errors.password}>
+                    <input
+                      type="password"
+                      minLength={8}
+                      placeholder="Minimum 8 characters"
+                      className={`form-control ${errors.password ? 'is-invalid' : ''}`}
+                      required
+                      value={form.password}
+                      onChange={set('password')}
                     />
                   </Field>
                 </div>

@@ -14,12 +14,12 @@ export const unwrapApiResponse = (r) => {
         totalPages: meta.totalPages,
         total: meta.totalRecords ?? meta.total,
       };
-      const unwrap = unwrapApiResponse;
     }
     return result;
   }
   return data;
 };
+const unwrap = unwrapApiResponse;
 const get = (url, params) => api.get(url, { params }).then(unwrap);
 const post = (url, body) => api.post(url, body).then(unwrap);
 const put = (url, body) => api.put(url, body).then(unwrap);

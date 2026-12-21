@@ -11,7 +11,7 @@ router.get('/me', authenticate, authorizeRoles('faculty', 'admin'), async (req, 
   try {
     const { data, error } = await supabase
       .from('faculty')
-      .select('*, profiles:id(email, full_name, role, is_active)')
+      .select('*, profiles!faculty_id_fkey(email, full_name, role, is_active)')
       .eq('id', req.user.id)
       .single();
 
@@ -45,7 +45,7 @@ router.get('/', authenticate, authorizeRoles('admin', 'faculty'), async (req, re
   try {
     const { data, error } = await supabase
       .from('faculty')
-      .select('*, profiles:id(email, full_name, role, is_active)')
+      .select('*, profiles!faculty_id_fkey(email, full_name, role, is_active)')
       .order('created_at', { ascending: false });
 
     if (error) return next(error);
@@ -58,7 +58,7 @@ router.get('/', authenticate, authorizeRoles('admin', 'faculty'), async (req, re
 // POST /api/faculty - Create faculty record (Admin only)
 router.post('/', authenticate, authorizeRoles('admin'), async (req, res, next) => {
   try {
-    const { email, full_name: fullName, faculty_code: facultyCode, department } = req.body;
+    const { email, full_name: fullName, faculty_code: facultyCode, department, password } = req.body;
     if (
       typeof email !== 'string' ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -70,6 +70,12 @@ router.post('/', authenticate, authorizeRoles('admin'), async (req, res, next) =
       !department.trim()
     ) {
       const error = new Error('Valid email, full_name, faculty_code, and department are required.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    if (password !== undefined && (typeof password !== 'string' || password.trim().length < 8)) {
+      const error = new Error('Login password must be at least 8 characters.');
       error.statusCode = 400;
       return next(error);
     }
