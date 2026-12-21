@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PageHeader, StateBlock, Field } from '../../components/ui';
 import useFetch from '../../hooks/useFetch';
-import { attendanceApi, coursesApi } from '../../services/resources';
+import { attendanceApi, coursesApi, enrolmentsApi } from '../../services/resources';
 import { errorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
@@ -12,11 +12,27 @@ export default function FacultyAttendance() {
   const courses = useFetch(() => coursesApi.list({ limit: 100 }), []);
   const [courseId, setCourseId] = useState('');
   const [date, setDate] = useState(today());
-  const sheet = useFetch(() => (courseId ? attendanceApi.course(courseId, date) : Promise.resolve(null)), [courseId, date]);
+  const sheet = useFetch(async () => {
+    if (!courseId) return null;
+    const [enrolments, attendance] = await Promise.all([
+      enrolmentsApi.byCourse(courseId),
+      attendanceApi.course(courseId, date),
+    ]);
+    const savedByStudent = Object.fromEntries(attendance.data.map((record) => [record.student_id, record]));
+    return enrolments.data.filter((enrolment) => enrolment.status === 'enrolled').map((enrolment) => {
+      const saved = savedByStudent[enrolment.student_id];
+      return {
+        student_id: enrolment.student_id,
+        prn: enrolment.students?.prn,
+        full_name: [enrolment.students?.first_name, enrolment.students?.last_name].filter(Boolean).join(' '),
+        status: saved?.status || 'present',
+      };
+    });
+  }, [courseId, date]);
   const [rows, setRows] = useState([]);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (sheet.data) setRows(sheet.data.data.map((r) => ({ ...r, status: r.status || 'present' }))); }, [sheet.data]);
+  useEffect(() => { if (sheet.data) setRows(sheet.data); }, [sheet.data]);
 
   const setStatus = (id, status) => setRows((rs) => rs.map((r) => (r.student_id === id ? { ...r, status } : r)));
   const markAll = (status) => setRows((rs) => rs.map((r) => ({ ...r, status })));
@@ -24,8 +40,8 @@ export default function FacultyAttendance() {
   const save = async () => {
     setSaving(true);
     try {
-      const res = await attendanceApi.mark({ course_id: courseId, date, records: rows.map((r) => ({ student_id: r.student_id, status: r.status })) });
-      toast.success(`Attendance saved for ${res.saved} students`);
+      const res = await attendanceApi.mark({ course_id: courseId, date, records: rows.map((r) => ({ student_id: r.student_id, course_id: courseId, date, status: r.status })) });
+      toast.success(`Attendance saved for ${res.data.length} students`);
       sheet.reload();
     } catch (err) { toast.error(errorMessage(err)); } finally { setSaving(false); }
   };

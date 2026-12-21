@@ -5,6 +5,7 @@ import { coursesApi, enrolmentsApi, recordsApi } from '../../services/resources'
 import { errorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { currentAcademicYear, toNumberOrNull } from '../../utils/format';
+import { studentName } from '../../utils/format';
 
 // Shared by admin and faculty: faculty only receive their assigned courses from the API.
 export default function MarksEntry() {
@@ -27,9 +28,9 @@ export default function MarksEntry() {
         recordsApi.list({ course_id: courseId, academic_year: year, limit: 100 }),
       ]);
       const byStudent = Object.fromEntries(recs.data.map((r) => [r.student_id, r]));
-      setRows(enrol.data.map((e) => {
+      setRows(enrol.data.filter((e) => e.status === 'enrolled').map((e) => {
         const r = byStudent[e.student_id];
-        return { student_id: e.student_id, prn: e.students?.prn, name: e.students?.full_name, internal: r?.internal_marks ?? '', external: r?.external_marks ?? '', total: r?.total_marks, grade: r?.grade };
+        return { record_id: r?.id, student_id: e.student_id, prn: e.students?.prn, name: studentName(e.students), internal: r?.internal_marks ?? '', external: r?.external_marks ?? '', total: r?.total_marks, grade: r?.grade };
       }));
     } catch (err) {
       setLoadError(errorMessage(err));
@@ -46,12 +47,22 @@ export default function MarksEntry() {
   const save = async () => {
     setSaving(true);
     try {
-      const res = await recordsApi.bulk({
-        course_id: courseId, academic_year: year,
-        records: rows.map((r) => ({ student_id: r.student_id, internal_marks: toNumberOrNull(r.internal), external_marks: toNumberOrNull(r.external) })),
-      });
-      if (res.errors.length) toast.error(`${res.saved} saved, ${res.errors.length} failed: ${res.errors[0].message}`);
-      else toast.success(`Marks saved for ${res.saved} students`);
+      const course = courses.data?.data?.find((item) => item.id === courseId);
+      const results = await Promise.allSettled(rows.map((row) => {
+        const body = {
+          student_id: row.student_id,
+          course_id: courseId,
+          semester: course.semester,
+          academic_year: year,
+          internal_marks: toNumberOrNull(row.internal),
+          external_marks: toNumberOrNull(row.external),
+        };
+        return row.record_id ? recordsApi.update(row.record_id, body) : recordsApi.create(body);
+      }));
+      const saved = results.filter((result) => result.status === 'fulfilled').length;
+      const failed = results.filter((result) => result.status === 'rejected');
+      if (failed.length) toast.error(`${saved} saved, ${failed.length} failed: ${errorMessage(failed[0].reason)}`);
+      else toast.success(`Marks saved for ${saved} students`);
       await load();
     } catch (err) {
       toast.error(errorMessage(err));

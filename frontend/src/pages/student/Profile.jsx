@@ -10,7 +10,11 @@ const Row = ({ label, value }) => (
 
 export default function StudentProfile() {
   const { user } = useAuth();
-  const { data, loading, error, reload } = useFetch(() => studentsApi.get(user.studentId), [user.studentId]);
+  const { data, loading, error, reload } = useFetch(
+    () => (user.studentId ? studentsApi.get(user.studentId) : Promise.reject(new Error('Student profile is not linked to this account.'))),
+    [user.studentId]
+  );
+  const name = data ? [data.first_name, data.middle_name, data.last_name].filter(Boolean).join(' ') : '';
   return (
     <>
       <PageHeader title="My profile" subtitle="Registration details are managed by the college office" />
@@ -18,10 +22,10 @@ export default function StudentProfile() {
         {data && (
           <>
             <div className="panel mb-4"><div className="panel-head"><h2>Registration</h2></div><div className="panel-body"><div className="row">
-              <Row label="PRN" value={data.prn} /><Row label="Full name" value={data.full_name} /><Row label="Email" value={data.email} /><Row label="Contact number" value={data.phone} />
-              <Row label="Department" value={data.department} /><Row label="Academic year" value={data.academic_year} /><Row label="Semester" value={data.semester} /><Row label="Division" value={data.division} />
+              <Row label="PRN" value={data.prn} /><Row label="Full name" value={name} /><Row label="Email" value={data.email} />
+              <Row label="Department" value={data.department} /><Row label="Admission year" value={data.admission_year} /><Row label="Semester" value={data.semester} /><Row label="Status" value={data.status} />
             </div></div></div>
-            <PersonalDetailsPanel studentId={user.studentId} studentName={data.full_name} isAdmin={false} />
+            <PersonalDetailsPanel studentId={user.studentId} studentName={name} isAdmin={false} />
             <DocumentsPanel studentId={user.studentId} />
           </>
         )}
