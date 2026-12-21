@@ -62,9 +62,29 @@ const getMe = (req, res) => {
 
 const getProfile = async (req, res, next) => {
   try {
-    const profile = await authService.getUserProfile(req.user);
+    const profile = await authService.getUserProfile(req.user, req.supabase);
     res.status(200).json({
       success: true,
+      data: profile,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    const { new_password: newPassword } = req.body;
+    if (!newPassword) {
+      const error = new Error('new_password is required.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    const profile = await authService.changePassword(req.user.id, newPassword);
+    return res.status(200).json({
+      success: true,
+      message: 'Password changed successfully.',
       data: profile,
     });
   } catch (err) {
@@ -83,7 +103,7 @@ const updateAccountStatus = async (req, res, next) => {
       return next(error);
     }
 
-    const updatedUser = await authService.updateUserStatus(userId, isActive);
+    const updatedUser = await authService.updateUserStatus(userId, isActive, req.supabase);
     res.status(200).json({
       success: true,
       message: `Account ${isActive ? 'activated' : 'deactivated'} successfully.`,
@@ -100,5 +120,6 @@ module.exports = {
   resetPassword,
   getMe,
   getProfile,
+  changePassword,
   updateAccountStatus,
 };

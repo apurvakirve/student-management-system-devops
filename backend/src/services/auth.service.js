@@ -1,4 +1,8 @@
-const { supabase } = require('../config/supabase');
+const {
+  supabase,
+  createUserSupabaseClient,
+  getAdminSupabaseClient,
+} = require('../config/supabase');
 
 /**
  * Authenticates a user (Admin, Faculty, or Student) with email and password.
@@ -16,9 +20,10 @@ const loginUser = async (email, password) => {
     throw err;
   }
 
-  const { data: profile, error: profileError } = await supabase
+  const userSupabase = createUserSupabaseClient(data.session.access_token);
+  const { data: profile, error: profileError } = await userSupabase
     .from('profiles')
-    .select('id, email, full_name, role, is_active')
+    .select('id, email, full_name, role, is_active, must_change_password')
     .eq('id', data.user.id)
     .single();
 
@@ -66,25 +71,73 @@ const resetPassword = async (email) => {
   }
 };
 
+const changePassword = async (userId, newPassword) => {
+  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+    const err = new Error('New password must be at least 8 characters long.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const adminSupabase = getAdminSupabaseClient();
+  const { error: authError } = await adminSupabase.auth.admin.updateUserById(userId, {
+    password: newPassword,
+  });
+
+  if (authError) {
+    const err = new Error(authError.message);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const { data, error } = await adminSupabase
+    .from('profiles')
+    .update({
+      must_change_password: false,
+      password_changed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', userId)
+    .select('id, email, full_name, role, is_active, must_change_password, password_changed_at')
+    .single();
+
+  if (error || !data) {
+    const err = new Error(error?.message || 'Unable to update password-change status.');
+    err.statusCode = 500;
+    throw err;
+  }
+
+  return data;
+};
+
 /**
  * Retrieves the authenticated user's profile along with role-specific details.
  */
-const getUserProfile = async (user) => {
+const getUserProfile = async (user, db = supabase) => {
   const result = { ...user };
 
   if (user.role === 'student') {
-    const { data: studentDetails } = await supabase
+    const { data: studentDetails, error } = await db
       .from('students')
-      .select('student_code, department, enrollment_year')
-      .eq('id', user.id)
-      .single();
+      .select('id, prn, first_name, middle_name, last_name, department, semester, admission_year, status')
+      .eq('profile_id', user.id)
+      .maybeSingle();
+    if (error) {
+      const err = new Error(error.message);
+      err.statusCode = 500;
+      throw err;
+    }
     result.studentDetails = studentDetails || null;
   } else if (user.role === 'faculty') {
-    const { data: facultyDetails } = await supabase
+    const { data: facultyDetails, error } = await db
       .from('faculty')
       .select('faculty_code, department, assigned_courses')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
+    if (error) {
+      const err = new Error(error.message);
+      err.statusCode = 500;
+      throw err;
+    }
     result.facultyDetails = facultyDetails || null;
   }
 
@@ -94,12 +147,12 @@ const getUserProfile = async (user) => {
 /**
  * Activates or deactivates a user account (Admin-only).
  */
-const updateUserStatus = async (userId, isActive) => {
-  const { data, error } = await supabase
+const updateUserStatus = async (userId, isActive, db = supabase) => {
+  const { data, error } = await db
     .from('profiles')
     .update({ is_active: isActive, updated_at: new Date().toISOString() })
     .eq('id', userId)
-    .select('id, email, full_name, role, is_active')
+    .select('id, email, full_name, role, is_active, must_change_password')
     .single();
 
   if (error || !data) {
@@ -115,6 +168,7 @@ module.exports = {
   loginUser,
   logoutUser,
   resetPassword,
+  changePassword,
   getUserProfile,
   updateUserStatus,
 };

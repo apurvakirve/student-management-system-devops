@@ -7,7 +7,7 @@ import { errorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { DEPARTMENTS } from '../../utils/constants';
 
-const blank = () => ({ id: '', faculty_code: '', department: DEPARTMENTS[0] });
+const blank = () => ({ email: '', full_name: '', faculty_code: '', department: DEPARTMENTS[0] });
 
 export default function AdminFaculty() {
   const toast = useToast();
@@ -25,16 +25,25 @@ export default function AdminFaculty() {
   const [busy, setBusy] = useState(false);
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+  const validForm = () =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) &&
+    form.full_name.trim() &&
+    form.faculty_code.trim() &&
+    form.department.trim();
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!validForm()) {
+      toast.error('Enter a valid email, full name, faculty code, and department.');
+      return;
+    }
     setBusy(true);
     try {
       const facultyRecord = await facultyApi.create({
-        id: form.id.trim(),
+        email: form.email.trim(),
+        full_name: form.full_name.trim(),
         faculty_code: form.faculty_code.trim(),
         department: form.department,
-        assigned_courses: [],
       });
       setCreated(facultyRecord);
       setForm(blank());
@@ -88,12 +97,14 @@ export default function AdminFaculty() {
         <Modal title={created ? 'Faculty record created' : 'Add faculty record'} onClose={() => setModal(false)}
           footer={created ? <button type="button" className="btn btn-primary" onClick={() => setModal(false)}>Done</button> : <><button type="button" className="btn btn-light" onClick={() => setModal(false)}>Cancel</button><button type="submit" className="btn btn-primary" form="faculty-form" disabled={busy}>{busy ? 'Saving...' : 'Save faculty record'}</button></>}>
           {created ? (
-            <div className="alert alert-success mb-0">Faculty code <strong>{created.faculty_code}</strong> is linked to the existing profile.</div>
+            <div className="alert alert-success mb-0">
+              <p className="mb-1"><strong>{created.profiles?.full_name}</strong> has faculty code <strong>{created.faculty_code}</strong>.</p>
+              <p className="mb-0">Share the faculty initial password configured by the administrator. The faculty member must change it at first login.</p>
+            </div>
           ) : (
             <form id="faculty-form" onSubmit={submit}>
-              <Field label="Existing profile ID (UUID)" hint="Create the Supabase Auth user and profiles row before adding this faculty record.">
-                <input className="form-control" required value={form.id} onChange={set('id')} />
-              </Field>
+              <Field label="Full name"><input className="form-control" required value={form.full_name} onChange={set('full_name')} /></Field>
+              <Field label="Email"><input type="email" className="form-control" required value={form.email} onChange={set('email')} /></Field>
               <Field label="Faculty code">
                 <input className="form-control" required value={form.faculty_code} onChange={set('faculty_code')} />
               </Field>

@@ -5,8 +5,8 @@ import { sessionStore } from '../services/api';
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
-async function hydrateUser(user) {
-  if (!user) return user;
+export async function hydrateUser(user) {
+  if (!user || user.must_change_password) return user;
   if (user.role === 'student') {
     const dashboard = await dashboardApi.get('student');
     const student = dashboard.profileSummary;
@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!sessionStore.get()) return;
     authApi.me()
-      .then(hydrateUser)
+      .then((currentUser) => (currentUser.must_change_password ? currentUser : hydrateUser(currentUser)))
       .then(setUser)
       .catch(() => {
         sessionStore.clear();
@@ -54,7 +54,9 @@ export function AuthProvider({ children }) {
       expires_in: result.expiresIn,
     });
     try {
-      const currentUser = await hydrateUser(result.user);
+      const currentUser = result.user.must_change_password
+        ? result.user
+        : await hydrateUser(result.user);
       setUser(currentUser);
       return currentUser;
     } catch (error) {
