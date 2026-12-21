@@ -15,6 +15,7 @@ const facultyCourseRoutes = require('./routes/faculty-course.routes');
 const enrolmentRoutes = require('./routes/enrolment.routes');
 const academicRecordRoutes = require('./routes/academic-record.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
+const attendanceRoutes = require('./routes/attendance.routes');
 const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
@@ -41,6 +42,7 @@ app.use('/api/faculty-courses', facultyCourseRoutes);
 app.use('/api/enrolments', enrolmentRoutes);
 app.use('/api/academic-records', academicRecordRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/attendance', attendanceRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
