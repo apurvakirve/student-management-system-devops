@@ -15,7 +15,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (email, password) => {
-    const { session, user: u } = await authApi.login({ email, password });
+    const res = await authApi.login({ email, password });
+    const { session, user: u } = res.data ?? res;
     sessionStore.set(session);
     setUser(u);
     return u;
