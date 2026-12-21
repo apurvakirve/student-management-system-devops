@@ -16,25 +16,13 @@ api.interceptors.request.use((cfg) => {
   return cfg;
 });
 
-// On 401, try ONE silent refresh with the refresh token, then replay the request.
-let refreshing = null;
 api.interceptors.response.use(
   (r) => r,
-  async (error) => {
-    const original = error.config;
+  (error) => {
     const s = sessionStore.get();
-    if (error.response?.status === 401 && s?.refresh_token && original && !original._retry && !original.url.includes('/auth/')) {
-      original._retry = true;
-      try {
-        refreshing = refreshing || axios.post(`${baseURL}/auth/refresh`, { refresh_token: s.refresh_token }).finally(() => { refreshing = null; });
-        const { data } = await refreshing;
-        sessionStore.set(data.session);
-        original.headers.Authorization = `Bearer ${data.session.access_token}`;
-        return api(original);
-      } catch {
-        sessionStore.clear();
-        window.location.assign('/login');
-      }
+    if (error.response?.status === 401 && s && !error.config?.url?.includes('/auth/')) {
+      sessionStore.clear();
+      window.location.assign('/login');
     }
     return Promise.reject(error);
   }

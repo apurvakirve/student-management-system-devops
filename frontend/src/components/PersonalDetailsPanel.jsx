@@ -18,8 +18,8 @@ import {
 } from '../utils/validation';
 
 const EMPTY = {
-  date_of_birth: '', gender: '', phone: '', permanent_address: '', current_address: '',
-  guardian_name: '', guardian_relation: '', guardian_phone: '', emergency_contact_name: '', emergency_contact_phone: '',
+  date_of_birth: '', gender: '', phone_number: '', permanent_address: '', current_address: '',
+  guardian_name: '', guardian_relationship: '', guardian_phone: '', emergency_contact_name: '', emergency_contact_phone: '',
 };
 
 // Used by the admin (everything editable) and by students (own record, DOB/gender locked).
@@ -33,7 +33,7 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
 
   useEffect(() => {
     if (!data) return;
-    setPhoto(data.profile_photo_url || null);
+    setPhoto(data.profile_picture_url || null);
     setForm(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, data[k] ?? ''])));
     setErrors({});
   }, [data]);
@@ -51,7 +51,7 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
   const save = async (e) => {
     e.preventDefault();
     const errs = {
-      phone: validatePhone(form.phone, { required: false, label: 'Phone number' }),
+      phone_number: validatePhone(form.phone_number, { required: false, label: 'Phone number' }),
       guardian_name: validateName(form.guardian_name, { required: false, label: 'Guardian name' }),
       guardian_phone: validatePhone(form.guardian_phone, { required: false, label: 'Guardian phone' }),
       emergency_contact_name: validateName(form.emergency_contact_name, { required: false, label: 'Emergency contact name' }),
@@ -63,8 +63,16 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
     try {
       await studentsApi.updateDetails(studentId, {
         ...form,
+        date_of_birth: form.date_of_birth || null,
+        gender: form.gender || null,
+        phone_number: form.phone_number || null,
+        current_address: form.current_address || null,
+        permanent_address: form.permanent_address || null,
         guardian_name: form.guardian_name.trim(),
+        guardian_relationship: form.guardian_relationship || null,
+        guardian_phone: form.guardian_phone || null,
         emergency_contact_name: form.emergency_contact_name.trim(),
+        emergency_contact_phone: form.emergency_contact_phone || null,
       });
       toast.success('Personal details saved');
       reload();
@@ -79,8 +87,8 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const res = await studentsApi.uploadPhoto(studentId, file);
-      setPhoto(res.profile_photo_url);
+      await studentsApi.uploadPhoto(studentId, file);
+      reload();
       toast.success('Photograph updated');
     } catch (err) {
       toast.error(errorMessage(err));
@@ -99,27 +107,27 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
                 Upload photograph
                 <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPhoto} />
               </label>
-              <div className="form-text">JPG, PNG or WebP, up to 5 MB.</div>
+              <div className="form-text">Optional. JPG, PNG or WebP, up to 5 MB.</div>
             </div>
           </div>
 
           <form onSubmit={save} noValidate>
             <div className="row">
               <div className="col-md-4"><Field label="Date of birth" hint={locked ? 'Ask the office to change this' : undefined}><input type="date" className="form-control" disabled={locked} value={form.date_of_birth || ''} onChange={set('date_of_birth')} /></Field></div>
-              <div className="col-md-4"><Field label="Gender"><select className="form-select" disabled={locked} value={form.gender || ''} onChange={set('gender')}><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></Field></div>
+              <div className="col-md-4"><Field label="Gender"><select className="form-select" disabled={locked} value={form.gender || ''} onChange={set('gender')}><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option><option value="prefer_not_to_say">Prefer not to say</option></select></Field></div>
               <div className="col-md-4">
-                <Field label="Phone" error={errors.phone}>
+                <Field label="Phone" error={errors.phone_number}>
                   <input
                     type="tel"
                     inputMode="numeric"
                     maxLength={10}
                     placeholder="10-digit number"
-                    className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                    value={form.phone || ''}
+                    className={`form-control ${errors.phone_number ? 'is-invalid' : ''}`}
+                    value={form.phone_number || ''}
                     onKeyDown={blockInvalidPhoneKey}
-                    onPaste={(e) => handleSanitizedPaste(e, sanitizePhone, setSanitized('phone', sanitizePhone))}
-                    onChange={(e) => setSanitized('phone', sanitizePhone)(e.target.value)}
-                    onBlur={() => setErrors((p) => ({ ...p, phone: validatePhone(form.phone, { required: false, label: 'Phone number' }) }))}
+                    onPaste={(e) => handleSanitizedPaste(e, sanitizePhone, setSanitized('phone_number', sanitizePhone))}
+                    onChange={(e) => setSanitized('phone_number', sanitizePhone)(e.target.value)}
+                    onBlur={() => setErrors((p) => ({ ...p, phone_number: validatePhone(form.phone_number, { required: false, label: 'Phone number' }) }))}
                   />
                 </Field>
               </div>
@@ -137,7 +145,7 @@ export default function PersonalDetailsPanel({ studentId, studentName, isAdmin }
                   />
                 </Field>
               </div>
-              <div className="col-md-4"><Field label="Relation"><input className="form-control" value={form.guardian_relation || ''} onChange={set('guardian_relation')} /></Field></div>
+              <div className="col-md-4"><Field label="Relation"><input className="form-control" value={form.guardian_relationship || ''} onChange={set('guardian_relationship')} /></Field></div>
               <div className="col-md-4">
                 <Field label="Guardian phone" error={errors.guardian_phone}>
                   <input
@@ -237,8 +245,8 @@ export function DocumentsPanel({ studentId }) {
             <tbody>
               {data?.data?.map((d) => (
                 <tr key={d.id}>
-                  <td><a href={d.url} target="_blank" rel="noreferrer">{d.file_name}</a></td>
-                  <td>{d.doc_type}</td>
+                  <td><a href={d.signed_url || '#'} target="_blank" rel="noreferrer">{d.file_name}</a></td>
+                  <td>{d.document_type}</td>
                   <td>{formatDate(d.uploaded_at)}</td>
                   <td className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => remove(d)}>Delete</button></td>
                 </tr>

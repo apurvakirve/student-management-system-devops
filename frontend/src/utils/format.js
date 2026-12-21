@@ -3,6 +3,9 @@ export const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { 
 export const initials = (name = '') =>
   name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
 
+export const studentName = (student = {}) =>
+  [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ') || student.full_name || '';
+
 // Indian academic year starts in June: Jan 2026 -> "2025-26", Aug 2026 -> "2026-27"
 export function currentAcademicYear(date = new Date()) {
   const start = date.getMonth() >= 5 ? date.getFullYear() : date.getFullYear() - 1;

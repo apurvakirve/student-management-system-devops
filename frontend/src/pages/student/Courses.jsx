@@ -5,10 +5,15 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function StudentCourses() {
   const { user } = useAuth();
-  const available = useFetch(() => coursesApi.list({ limit: 100 }), []);
-  const enrolled = useFetch(() => enrolmentsApi.byStudent(user.studentId), [user.studentId]);
+  const available = useFetch(() => coursesApi.list({ department: user.department }), [user.department]);
+  const enrolled = useFetch(
+    () => (user.studentId ? enrolmentsApi.byStudent(user.studentId) : Promise.reject(new Error('Student profile is not linked to this account.'))),
+    [user.studentId]
+  );
 
-  const bySemester = (enrolled.data?.data || []).filter((e) => e.status !== 'dropped').reduce((acc, e) => {
+  const enrolmentRows = enrolled.data?.data || [];
+  const enrolledCourseIds = new Set(enrolmentRows.filter((e) => e.status === 'enrolled').map((e) => e.course_id));
+  const bySemester = enrolmentRows.filter((e) => e.status === 'enrolled').reduce((acc, e) => {
     (acc[e.semester] = acc[e.semester] || []).push(e);
     return acc;
   }, {});
@@ -31,11 +36,11 @@ export default function StudentCourses() {
       <div className="panel">
         <div className="panel-head"><h2>Courses offered by {user.department}</h2></div>
         <StateBlock loading={available.loading} error={available.error} empty={!available.data?.data?.length} emptyText="No courses are published for your department yet.">
-          <div className="table-wrap"><table className="table"><thead><tr><th>Code</th><th>Course</th><th>Semester</th><th>Credits</th><th>Faculty</th><th /></tr></thead>
+          <div className="table-wrap"><table className="table"><thead><tr><th>Code</th><th>Course</th><th>Semester</th><th>Credits</th><th>Status</th><th /></tr></thead>
             <tbody>{available.data?.data?.map((c) => (
               <tr key={c.id}><td><span className="pill pill-prn">{c.course_code}</span></td><td className="fw-medium">{c.course_name}</td><td><span className="pill pill-sem">Sem {c.semester}</span></td><td>{c.credits}</td>
-                <td>{c.faculty_courses?.map((f) => f.faculty?.full_name).join(', ') || '-'}</td>
-                <td>{c.enrolled && <span className="pill pill-success"><span className="pill-dot" aria-hidden="true" />Enrolled</span>}</td></tr>
+                <td>{c.status}</td>
+                <td>{enrolledCourseIds.has(c.id) && <span className="pill pill-success"><span className="pill-dot" aria-hidden="true" />Enrolled</span>}</td></tr>
             ))}</tbody></table></div>
         </StateBlock>
       </div>

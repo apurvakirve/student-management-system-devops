@@ -12,26 +12,38 @@ function SgpaTooltip({ active, payload, label }) {
   return (
     <div className="chart-tooltip">
       <div className="chart-tooltip-label">Semester {label}</div>
-      <div className="chart-tooltip-val">SGPA: {payload[0].value} / 10</div>
+      <div className="chart-tooltip-val">Average: {payload[0].value}%</div>
     </div>
   );
 }
 
 export default function StudentDashboard() {
   const { user } = useAuth();
-  const { data, loading, error, reload } = useFetch(() => dashboardApi.get(), []);
+  const { data, loading, error, reload } = useFetch(() => dashboardApi.get('student'), []);
   const news = useFetch(() => announcementsApi.list({ limit: 3 }), []);
+  const student = data?.profileSummary;
+  const fullName = student
+    ? [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ')
+    : user.full_name;
+  const performance = Object.entries(data?.semesterWisePerformance || {}).map(([label, stats]) => ({
+    semester: label.replace('Semester ', ''),
+    averagePercentage: stats.averagePercentage,
+  }));
+  const records = data?.academicResults || [];
+  const averagePercentage = records.length
+    ? (records.reduce((sum, record) => sum + Number(record.percentage || 0), 0) / records.length).toFixed(1)
+    : '-';
   return (
     <>
-      <PageHeader title={`Hello, ${user.full_name || 'student'}`} subtitle={`PRN ${user.prn || '-'} · ${user.department || ''}, Semester ${user.semester || '-'}`} />
+      <PageHeader title={`Hello, ${fullName || 'student'}`} subtitle={`PRN ${student?.prn || user.prn || '-'} · ${student?.department || user.department || ''}, Semester ${student?.semester || user.semester || '-'}`} />
       <StateBlock loading={loading} error={error} onRetry={reload}>
         {data && (
           <>
             <div className="row g-3 mb-4">
-              <div className="col-6 col-md-3"><StatCard tone="blue" icon={<CoursesIcon size={22} />} label="Courses this term" value={data.enrolledCourses} /></div>
-              <div className="col-6 col-md-3"><StatCard tone="indigo" icon={<StudentsIcon size={22} />} label="Courses graded" value={data.completedCourses} /></div>
-              <div className="col-6 col-md-3"><StatCard tone="amber" icon={<ResultsIcon size={22} />} label="Current CGPA" value={data.cgpa ?? '-'} /></div>
-              <div className="col-6 col-md-3"><StatCard tone="emerald" icon={<AttendanceIcon size={22} />} label="Overall attendance" value={data.attendance === null ? '-' : `${data.attendance}%`} /></div>
+              <div className="col-6 col-md-3"><StatCard tone="blue" icon={<CoursesIcon size={22} />} label="Enrolled courses" value={data.enrolledCourseCount} /></div>
+              <div className="col-6 col-md-3"><StatCard tone="indigo" icon={<StudentsIcon size={22} />} label="Academic records" value={records.length} /></div>
+              <div className="col-6 col-md-3"><StatCard tone="amber" icon={<ResultsIcon size={22} />} label="Average marks" value={averagePercentage === '-' ? '-' : `${averagePercentage}%`} /></div>
+              <div className="col-6 col-md-3"><StatCard tone="emerald" icon={<AttendanceIcon size={22} />} label="Current semester" value={student?.semester ?? '-'} /></div>
             </div>
             <div className="row g-4">
               <div className="col-lg-7">
@@ -41,9 +53,9 @@ export default function StudentDashboard() {
                     <Link to="/student/results" className="small fw-semibold text-decoration-none">Full results →</Link>
                   </div>
                   <div className="panel-body" style={{ height: 280 }}>
-                    {data.semesters.length ? (
+                    {performance.length ? (
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={data.semesters} margin={{ top: 12, right: 16, left: 0, bottom: 8 }}>
+                        <BarChart data={performance} margin={{ top: 12, right: 16, left: 0, bottom: 8 }}>
                           <defs>
                             <linearGradient id="sgpaBarGrad" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="0%" stopColor="#6366f1" />
@@ -58,9 +70,9 @@ export default function StudentDashboard() {
                             tickLine={false}
                             tick={{ fontSize: 12, fill: '#475569', fontWeight: 500 }}
                           />
-                          <YAxis domain={[0, 10]} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                          <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                           <Tooltip content={<SgpaTooltip />} cursor={{ fill: 'rgba(99, 102, 241, 0.06)' }} />
-                          <Bar dataKey="sgpa" name="SGPA" fill="url(#sgpaBarGrad)" radius={[8, 8, 0, 0]} maxBarSize={56} />
+                          <Bar dataKey="averagePercentage" name="Average percentage" fill="url(#sgpaBarGrad)" radius={[8, 8, 0, 0]} maxBarSize={56} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : <p className="text-muted">Your results will appear here once marks are published.</p>}

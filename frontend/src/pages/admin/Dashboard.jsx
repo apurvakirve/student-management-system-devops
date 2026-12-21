@@ -1,10 +1,8 @@
-import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Avatar, PageHeader, StatCard, StateBlock } from '../../components/ui';
+import { PageHeader, StatCard, StateBlock } from '../../components/ui';
 import { CoursesIcon, EnrolmentsIcon, FacultyIcon, StudentsIcon } from '../../components/Icons';
 import useFetch from '../../hooks/useFetch';
 import { dashboardApi } from '../../services/resources';
-import { formatDate } from '../../utils/format';
 
 const DEPT_LABELS = {
   'Computer Science': 'Comp. Sci.',
@@ -23,7 +21,8 @@ function DeptTooltip({ active, payload, label }) {
 }
 
 export default function AdminDashboard() {
-  const { data, loading, error, reload } = useFetch(() => dashboardApi.get(), []);
+  const { data, loading, error, reload } = useFetch(() => dashboardApi.get('admin'), []);
+  const departments = Object.entries(data?.departmentWiseStudents || {}).map(([department, total]) => ({ department, total }));
   return (
     <>
       <PageHeader title="Dashboard" subtitle="College overview and department analytics" />
@@ -31,22 +30,22 @@ export default function AdminDashboard() {
         {data && (
           <>
             <div className="row g-3 mb-4">
-              <div className="col-6 col-lg-3"><StatCard tone="blue" icon={<StudentsIcon size={22} />} label="Active students" value={data.students} /></div>
-              <div className="col-6 col-lg-3"><StatCard tone="indigo" icon={<FacultyIcon size={22} />} label="Faculty members" value={data.faculty} /></div>
-              <div className="col-6 col-lg-3"><StatCard tone="emerald" icon={<CoursesIcon size={22} />} label="Active courses" value={data.courses} /></div>
-              <div className="col-6 col-lg-3"><StatCard tone="amber" icon={<EnrolmentsIcon size={22} />} label="Active enrolments" value={data.enrolments} /></div>
+              <div className="col-6 col-lg-3"><StatCard tone="blue" icon={<StudentsIcon size={22} />} label="Students" value={data.totals.students} /></div>
+              <div className="col-6 col-lg-3"><StatCard tone="indigo" icon={<FacultyIcon size={22} />} label="Faculty members" value={data.totals.faculty} /></div>
+              <div className="col-6 col-lg-3"><StatCard tone="emerald" icon={<CoursesIcon size={22} />} label="Courses" value={data.totals.courses} /></div>
+              <div className="col-6 col-lg-3"><StatCard tone="amber" icon={<EnrolmentsIcon size={22} />} label="Enrolments" value={data.totals.enrolments} /></div>
             </div>
             <div className="row g-4">
               <div className="col-lg-7">
                 <div className="panel h-100">
                   <div className="panel-head">
                     <h2>Students by department</h2>
-                    <span className="pill pill-primary">{data.studentsByDepartment.length} departments</span>
+                    <span className="pill pill-primary">{departments.length} departments</span>
                   </div>
                   <div className="panel-body" style={{ height: 320 }}>
-                    {data.studentsByDepartment.length ? (
+                    {departments.length ? (
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={data.studentsByDepartment} margin={{ top: 12, right: 16, left: 16, bottom: 14 }}>
+                        <BarChart data={departments} margin={{ top: 12, right: 16, left: 16, bottom: 14 }}>
                           <defs>
                             <linearGradient id="deptBarGrad" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="0%" stopColor="#3b82f6" />
@@ -76,23 +75,18 @@ export default function AdminDashboard() {
               </div>
               <div className="col-lg-5">
                 <div className="panel h-100">
-                  <div className="panel-head">
-                    <h2>Recent registrations</h2>
-                    <Link to="/admin/students" className="small fw-semibold text-decoration-none">All students →</Link>
+                  <div className="panel-head"><h2>Academic performance</h2></div>
+                  <div className="panel-body">
+                    <p className="mb-3">Average percentage: <strong>{data.academicPerformance.averagePercentage}%</strong></p>
+                    <p className="text-muted small">Records analyzed: {data.academicPerformance.totalRecords}</p>
+                    {Object.entries(data.academicPerformance.gradeDistribution).length ? (
+                      <div className="d-flex flex-wrap gap-2">
+                        {Object.entries(data.academicPerformance.gradeDistribution).map(([grade, count]) => (
+                          <span className="pill pill-primary" key={grade}>{grade}: {count}</span>
+                        ))}
+                      </div>
+                    ) : <p className="text-muted mb-0">No academic records yet.</p>}
                   </div>
-                  <ul className="list-group list-group-flush">
-                    {data.recentStudents.map((s) => (
-                      <li key={s.id} className="list-group-item d-flex align-items-center gap-3">
-                        <Avatar name={s.full_name} small />
-                        <div className="flex-grow-1 min-w-0">
-                          <Link to={`/admin/students/${s.id}`} className="fw-semibold text-decoration-none d-block text-truncate">{s.full_name}</Link>
-                          <small className="text-muted">{formatDate(s.created_at)}</small>
-                        </div>
-                        <span className="pill pill-prn">{s.prn}</span>
-                      </li>
-                    ))}
-                    {!data.recentStudents.length && <li className="list-group-item text-muted">No students registered yet.</li>}
-                  </ul>
                 </div>
               </div>
             </div>

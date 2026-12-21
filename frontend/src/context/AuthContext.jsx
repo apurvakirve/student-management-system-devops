@@ -1,9 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { authApi } from '../services/resources';
+import { authApi, dashboardApi, facultyApi } from '../services/resources';
 import { sessionStore } from '../services/api';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
+
+async function hydrateUser(user) {
+  if (!user) return user;
+  if (user.role === 'student') {
+    const dashboard = await dashboardApi.get('student');
+    const student = dashboard.profileSummary;
+    return {
+      ...user,
+      studentId: student.id,
+      prn: student.prn,
+      department: student.department,
+      semester: student.semester,
+      full_name: [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' '),
+    };
+  }
+  if (user.role === 'faculty') {
+    const faculty = await facultyApi.me();
+    return {
+      ...user,
+      faculty_code: faculty.faculty_code,
+      department: faculty.department,
+    };
+  }
+  return user;
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -11,15 +36,31 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!sessionStore.get()) return;
-    authApi.me().then(setUser).catch(() => sessionStore.clear()).finally(() => setLoading(false));
+    authApi.me()
+      .then(hydrateUser)
+      .then(setUser)
+      .catch(() => {
+        sessionStore.clear();
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (email, password) => {
-    const res = await authApi.login({ email, password });
-    const { session, user: u } = res.data ?? res;
-    sessionStore.set(session);
-    setUser(u);
-    return u;
+    const result = await authApi.login({ email, password });
+    sessionStore.set({
+      access_token: result.accessToken,
+      refresh_token: result.refreshToken,
+      expires_in: result.expiresIn,
+    });
+    try {
+      const currentUser = await hydrateUser(result.user);
+      setUser(currentUser);
+      return currentUser;
+    } catch (error) {
+      sessionStore.clear();
+      throw error;
+    }
   }, []);
 
   const logout = useCallback(async () => {
