@@ -1,4 +1,5 @@
 const express = require('express');
+const { supabase } = require('../config/supabase');
 const authController = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth.middleware');
 const {
@@ -17,6 +18,21 @@ router.post('/reset-password', authController.resetPassword);
 router.post('/logout', authenticate, authController.logout);
 router.get('/me', authenticate, authController.getMe);
 router.get('/profile', authenticate, authController.getProfile);
+router.post('/change-password', authenticate, async (req, res, next) => {
+  try {
+    const newPassword = req.body.newPassword || req.body.new_password || req.body.password;
+    if (!newPassword || newPassword.length < 6) {
+      const err = new Error('New password must be at least 6 characters.');
+      err.statusCode = 400;
+      return next(err);
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return next(error);
+    res.json({ success: true, message: 'Password updated successfully.' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Admin-only account activation/deactivation
 router.patch(

@@ -1,5 +1,5 @@
 const express = require('express');
-const { supabase } = require('../config/supabase');
+const { supabase, supabaseAdmin } = require('../config/supabase');
 const { authenticate } = require('../middleware/auth.middleware');
 const { authorizeRoles } = require('../middleware/role.middleware');
 
@@ -57,10 +57,29 @@ router.get('/', authenticate, authorizeRoles('admin', 'faculty'), async (req, re
 // POST /api/faculty - Create faculty record (Admin only)
 router.post('/', authenticate, authorizeRoles('admin'), async (req, res, next) => {
   try {
-    const { id, faculty_code, department, assigned_courses } = req.body;
+    let { id, faculty_code, department, assigned_courses, email, full_name } = req.body;
+
+    // Provision Supabase Auth user with default password if email is provided and supabaseAdmin is configured
+    if (!id && email && supabaseAdmin) {
+      const defaultPassword = process.env.DEFAULT_USER_PASSWORD || 'Student@123';
+      const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        password: defaultPassword,
+        email_confirm: true,
+      });
+      if (authErr) return next(authErr);
+      id = authData.user.id;
+
+      const { error: profileErr } = await supabaseAdmin
+        .from('profiles')
+        .upsert([{ id, email, full_name: full_name || email, role: 'faculty', is_active: true }]);
+      if (profileErr) return next(profileErr);
+    }
+
+    const code = faculty_code || `FAC-${Date.now().toString().slice(-6)}`;
     const { data, error } = await supabase
       .from('faculty')
-      .insert([{ id, faculty_code, department, assigned_courses: assigned_courses || [] }])
+      .insert([{ id, faculty_code: code, department, assigned_courses: assigned_courses || [] }])
       .select()
       .single();
 

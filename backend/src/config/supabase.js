@@ -11,6 +11,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // Initialize the Supabase client using the public anon/publishable key
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+// Optional admin client for user provisioning (requires SUPABASE_SERVICE_ROLE_KEY)
+const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY)
+  : null;
+
 /**
  * Safely verifies Supabase connectivity without exposing credentials
  * or requiring any database tables to exist yet.
@@ -36,5 +41,6 @@ const verifySupabaseConnection = async () => {
 
 module.exports = {
   supabase,
+  supabaseAdmin,
   verifySupabaseConnection,
 };
