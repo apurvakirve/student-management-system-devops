@@ -17,6 +17,7 @@ router.post('/reset-password', authController.resetPassword);
 router.post('/logout', authenticate, authController.logout);
 router.get('/me', authenticate, authController.getMe);
 router.get('/profile', authenticate, authController.getProfile);
+router.post('/change-password', authenticate, authController.changePassword);
 
 // Admin-only account activation/deactivation
 router.patch(

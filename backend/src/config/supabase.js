@@ -1,5 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
-const { supabaseUrl, supabaseAnonKey } = require('./environment');
+const { AsyncLocalStorage } = require('async_hooks');
+const { supabaseUrl, supabaseAnonKey, supabaseServiceRoleKey } = require('./environment');
 
 // Validate required Supabase environment variables before creating the client
 if (!supabaseUrl || !supabaseAnonKey) {
@@ -8,8 +9,49 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
-// Initialize the Supabase client using the public anon/publishable key
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const clientOptions = {
+  auth: {
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    persistSession: false,
+  },
+};
+const anonymousClient = createClient(supabaseUrl, supabaseAnonKey, clientOptions);
+const requestClients = new AsyncLocalStorage();
+
+const supabase = new Proxy(anonymousClient, {
+  get(target, property) {
+    const requestClient = requestClients.getStore();
+    const client = requestClient && ['from', 'rpc', 'storage'].includes(property)
+      ? requestClient
+      : target;
+    const value = Reflect.get(client, property, client);
+    return typeof value === 'function' ? value.bind(client) : value;
+  },
+});
+
+const createUserSupabaseClient = (accessToken) =>
+  createClient(supabaseUrl, supabaseAnonKey, {
+    ...clientOptions,
+    global: {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  });
+
+let adminClient;
+const getAdminSupabaseClient = () => {
+  if (!supabaseServiceRoleKey) {
+    const error = new Error('SUPABASE_SERVICE_ROLE_KEY is required for account provisioning and password updates.');
+    error.statusCode = 503;
+    throw error;
+  }
+  if (!adminClient) {
+    adminClient = createClient(supabaseUrl, supabaseServiceRoleKey, clientOptions);
+  }
+  return adminClient;
+};
+
+const runWithSupabaseClient = (client, callback) => requestClients.run(client, callback);
 
 /**
  * Safely verifies Supabase connectivity without exposing credentials
@@ -21,7 +63,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
  */
 const verifySupabaseConnection = async () => {
   try {
-    const { error } = await supabase.auth.getSession();
+    const { error } = await anonymousClient.auth.getSession();
     if (error) {
       console.warn(`Supabase connectivity check warning: ${error.message}`);
       return false;
@@ -36,5 +78,8 @@ const verifySupabaseConnection = async () => {
 
 module.exports = {
   supabase,
+  createUserSupabaseClient,
+  getAdminSupabaseClient,
+  runWithSupabaseClient,
   verifySupabaseConnection,
 };

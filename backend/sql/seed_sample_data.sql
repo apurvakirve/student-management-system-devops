@@ -1,18 +1,15 @@
 -- Sample Seed Data for Student Management System
--- Run this in Supabase Dashboard -> SQL Editor AFTER running phase2 - phase6 SQL scripts.
+-- Run this in Supabase Dashboard -> SQL Editor AFTER running phase2 - phase9 SQL scripts.
 -- Safe to re-run (uses ON CONFLICT DO NOTHING).
 
--- Drop leftover Phase 2 FK on students.id (Phase 3 uses nullable profile_id instead)
-ALTER TABLE public.students DROP CONSTRAINT IF EXISTS students_id_fkey;
-
 -- 1. Sample Students
-INSERT INTO public.students (id, student_code, prn, first_name, middle_name, last_name, email, department, semester, admission_year, status)
+INSERT INTO public.students (id, prn, first_name, middle_name, last_name, email, department, semester, admission_year, status)
 VALUES
-  (gen_random_uuid(), 'PRN2024001', 'PRN2024001', 'Aarav', 'Ramesh', 'Sharma', 'aarav.sharma@sms.edu', 'Computer Science', 4, 2024, 'active'),
-  (gen_random_uuid(), 'PRN2024002', 'PRN2024002', 'Priya', 'Suresh', 'Patil', 'priya.patil@sms.edu', 'Computer Science', 4, 2024, 'active'),
-  (gen_random_uuid(), 'PRN2024003', 'PRN2024003', 'Rohan', 'Anil', 'Kulkarni', 'rohan.kulkarni@sms.edu', 'Information Technology', 6, 2023, 'active'),
-  (gen_random_uuid(), 'PRN2024004', 'PRN2024004', 'Sneha', 'Vikram', 'Deshmukh', 'sneha.deshmukh@sms.edu', 'Electronics', 2, 2025, 'active'),
-  (gen_random_uuid(), 'PRN2023005', 'PRN2023005', 'Karan', 'Manoj', 'Joshi', 'karan.joshi@sms.edu', 'Mechanical', 6, 2023, 'inactive')
+  (gen_random_uuid(), 'PRN2024001', 'Aarav', 'Ramesh', 'Sharma', 'aarav.sharma@sms.edu', 'Computer Science', 4, 2024, 'active'),
+  (gen_random_uuid(), 'PRN2024002', 'Priya', 'Suresh', 'Patil', 'priya.patil@sms.edu', 'Computer Science', 4, 2024, 'active'),
+  (gen_random_uuid(), 'PRN2024003', 'Rohan', 'Anil', 'Kulkarni', 'rohan.kulkarni@sms.edu', 'Information Technology', 6, 2023, 'active'),
+  (gen_random_uuid(), 'PRN2024004', 'Sneha', 'Vikram', 'Deshmukh', 'sneha.deshmukh@sms.edu', 'Electronics', 2, 2025, 'active'),
+  (gen_random_uuid(), 'PRN2023005', 'Karan', 'Manoj', 'Joshi', 'karan.joshi@sms.edu', 'Mechanical', 6, 2023, 'inactive')
 ON CONFLICT (prn) DO NOTHING;
 
 -- 2. Sample Courses

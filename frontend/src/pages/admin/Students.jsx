@@ -152,6 +152,7 @@ export default function AdminStudents() {
           {created ? (
             <div className="alert alert-success mb-0">
               <p className="mb-1"><strong>{studentName(created)}</strong> is registered with PRN <strong>{created.prn}</strong>.</p>
+              <p className="mb-0">Share the student initial password configured by the administrator. The student must change it at first login.</p>
             </div>
           ) : (
             <form id="student-form" onSubmit={submit} noValidate>

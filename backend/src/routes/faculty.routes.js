@@ -1,5 +1,6 @@
 const express = require('express');
 const { supabase } = require('../config/supabase');
+const facultyService = require('../services/faculty.service');
 const { authenticate } = require('../middleware/auth.middleware');
 const { authorizeRoles } = require('../middleware/role.middleware');
 
@@ -57,14 +58,23 @@ router.get('/', authenticate, authorizeRoles('admin', 'faculty'), async (req, re
 // POST /api/faculty - Create faculty record (Admin only)
 router.post('/', authenticate, authorizeRoles('admin'), async (req, res, next) => {
   try {
-    const { id, faculty_code, department, assigned_courses } = req.body;
-    const { data, error } = await supabase
-      .from('faculty')
-      .insert([{ id, faculty_code, department, assigned_courses: assigned_courses || [] }])
-      .select()
-      .single();
+    const { email, full_name: fullName, faculty_code: facultyCode, department } = req.body;
+    if (
+      typeof email !== 'string' ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof fullName !== 'string' ||
+      !fullName.trim() ||
+      typeof facultyCode !== 'string' ||
+      !facultyCode.trim() ||
+      typeof department !== 'string' ||
+      !department.trim()
+    ) {
+      const error = new Error('Valid email, full_name, faculty_code, and department are required.');
+      error.statusCode = 400;
+      return next(error);
+    }
 
-    if (error) return next(error);
+    const data = await facultyService.createFaculty(req.body);
     res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);

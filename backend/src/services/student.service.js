@@ -1,9 +1,17 @@
-const { supabase } = require('../config/supabase');
+const { supabase, getAdminSupabaseClient } = require('../config/supabase');
+const { initialStudentPassword } = require('../config/environment');
 
 /**
  * Registers a new student with a mandatory, college-issued PRN.
  */
 const createStudent = async (payload) => {
+  if (!initialStudentPassword || initialStudentPassword.length < 8) {
+    const err = new Error('INITIAL_STUDENT_PASSWORD must be configured with at least 8 characters.');
+    err.statusCode = 503;
+    throw err;
+  }
+
+  const adminSupabase = getAdminSupabaseClient();
   const {
     prn,
     first_name,
@@ -14,53 +22,90 @@ const createStudent = async (payload) => {
     semester,
     admission_year,
     status = 'active',
-    profile_id = null,
   } = payload;
 
-  // Check for duplicate PRN
-  const { data: existingPrn } = await supabase
+  const { data: existingPrn, error: prnError } = await adminSupabase
     .from('students')
     .select('id')
     .eq('prn', prn.trim())
     .maybeSingle();
 
+  if (prnError) {
+    const err = new Error(prnError.message);
+    err.statusCode = 500;
+    throw err;
+  }
   if (existingPrn) {
     const err = new Error(`Student with PRN '${prn}' already exists.`);
     err.statusCode = 409;
     throw err;
   }
 
-  const { data, error } = await supabase
-    .from('students')
-    .insert([
-      {
+  let authUserId;
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const fullName = [first_name, middle_name, last_name].filter(Boolean).map((part) => part.trim()).join(' ');
+    const { data: authData, error: authError } = await adminSupabase.auth.admin.createUser({
+      email: normalizedEmail,
+      password: initialStudentPassword,
+      email_confirm: true,
+      user_metadata: { full_name: fullName, role: 'student' },
+    });
+
+    if (authError || !authData.user) {
+      const err = new Error(authError?.message || 'Unable to create student login.');
+      err.statusCode = authError?.code === 'email_exists' ? 409 : 400;
+      throw err;
+    }
+
+    authUserId = authData.user.id;
+    const { error: profileError } = await adminSupabase.from('profiles').insert({
+      id: authUserId,
+      email: normalizedEmail,
+      full_name: fullName,
+      role: 'student',
+      is_active: status === 'active',
+      must_change_password: true,
+    });
+    if (profileError) {
+      const err = new Error(profileError.message);
+      err.statusCode = profileError.code === '23505' ? 409 : 400;
+      throw err;
+    }
+
+    const { data, error } = await adminSupabase
+      .from('students')
+      .insert({
         prn: prn.trim(),
         first_name: first_name.trim(),
         middle_name: middle_name ? middle_name.trim() : null,
         last_name: last_name.trim(),
-        email: email.trim().toLowerCase(),
+        email: normalizedEmail,
         department: department.trim(),
         semester: Number(semester),
         admission_year: Number(admission_year),
         status,
-        profile_id,
-      },
-    ])
-    .select()
-    .single();
+        profile_id: authUserId,
+      })
+      .select()
+      .single();
 
-  if (error) {
-    if (error.code === '23505') {
-      const err = new Error('Duplicate PRN or email already exists.');
-      err.statusCode = 409;
+    if (error || !data) {
+      const err = new Error(error?.message || 'Unable to create student registration.');
+      err.statusCode = error?.code === '23505' ? 409 : 400;
       throw err;
     }
-    const err = new Error(error.message);
-    err.statusCode = 400;
-    throw err;
-  }
 
-  return data;
+    return data;
+  } catch (error) {
+    if (authUserId) {
+      const { error: cleanupError } = await adminSupabase.auth.admin.deleteUser(authUserId);
+      if (cleanupError) {
+        console.error(`Student account rollback failed for ${authUserId}: ${cleanupError.message}`);
+      }
+    }
+    throw error;
+  }
 };
 
 /**
@@ -155,7 +200,6 @@ const updateStudent = async (studentId, payload) => {
     'semester',
     'admission_year',
     'status',
-    'profile_id',
   ];
 
   const updates = { updated_at: new Date().toISOString() };

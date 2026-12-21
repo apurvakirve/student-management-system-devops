@@ -24,17 +24,27 @@ import StudentProfile from '../pages/student/Profile';
 import StudentCourses from '../pages/student/Courses';
 import StudentResults from '../pages/student/Results';
 import StudentAttendance from '../pages/student/Attendance';
+import ChangePassword from '../pages/common/ChangePassword';
 
 function Home() {
   const { user, loading } = useAuth();
   if (loading) return <Spinner />;
-  return <Navigate to={user ? `/${user.role}` : '/login'} replace />;
+  return <Navigate to={user ? (user.must_change_password ? '/change-password' : `/${user.role}`) : '/login'} replace />;
+}
+
+function PasswordChangeGate() {
+  const { user, loading } = useAuth();
+  if (loading) return <Spinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!user.must_change_password) return <Navigate to={`/${user.role}`} replace />;
+  return <ChangePassword />;
 }
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/change-password" element={<PasswordChangeGate />} />
       <Route path="/" element={<Home />} />
 
       <Route path="/admin" element={<ProtectedRoute role="admin"><Layout /></ProtectedRoute>}>

@@ -42,6 +42,7 @@ export const authApi = {
   me: () => get('/auth/me'),
   profile: () => get('/auth/profile'),
   resetPassword: (body) => post('/auth/reset-password', body),
+  changePassword: (body) => post('/auth/change-password', body),
   updateAccountStatus: (id, isActive) => api.patch(`/auth/users/${id}/status`, { isActive }).then(unwrap),
 };
 

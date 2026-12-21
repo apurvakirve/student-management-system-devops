@@ -12,6 +12,9 @@ const errorHandler = (err, req, res, next) => {
     success: false,
     message,
   };
+  if (err.code) {
+    response.code = err.code;
+  }
 
   // Only expose stack traces during development to avoid leaking internals in production
   if (nodeEnv === 'development') {
