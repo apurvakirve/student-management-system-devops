@@ -1,15 +1,16 @@
 import api from './api';
 import { downloadBlob } from '../utils/format';
 
-const get = (url, params) => api.get(url, { params }).then((r) => r.data);
-const post = (url, body) => api.post(url, body).then((r) => r.data);
-const put = (url, body) => api.put(url, body).then((r) => r.data);
-const del = (url, params) => api.delete(url, { params }).then((r) => r.data);
+const unwrap = (r) => r.data?.data ?? r.data;
+const get = (url, params) => api.get(url, { params }).then(unwrap);
+const post = (url, body) => api.post(url, body).then(unwrap);
+const put = (url, body) => api.put(url, body).then(unwrap);
+const del = (url, params) => api.delete(url, { params }).then(unwrap);
 const upload = (url, field, file, extra = {}) => {
   const form = new FormData();
   form.append(field, file);
   Object.entries(extra).forEach(([k, v]) => form.append(k, v));
-  return api.post(url, form).then((r) => r.data);
+  return api.post(url, form).then(unwrap);
 };
 
 export async function download(url, params, filename) {
@@ -34,7 +35,7 @@ export const studentsApi = {
   updateDetails: (id, b) => put(`/students/${id}/personal-details`, b),
   uploadPhoto: (id, file) => upload(`/students/${id}/photo`, 'photo', file),
   documents: (id) => get(`/students/${id}/documents`),
-  uploadDocument: (id, file, docType) => upload(`/students/${id}/documents`, 'document', file, { doc_type: docType }),
+  uploadDocument: (id, file, docType) => upload(`/students/${id}/documents`, 'document', file, { document_type: docType }),
   deleteDocument: (id, docId) => del(`/students/${id}/documents/${docId}`),
 };
 
@@ -52,8 +53,8 @@ export const coursesApi = {
   create: (b) => post('/courses', b),
   update: (id, b) => put(`/courses/${id}`, b),
   remove: (id) => del(`/courses/${id}`),
-  assignFaculty: (id, b) => post(`/courses/${id}/faculty`, b),
-  unassignFaculty: (id, assignmentId) => del(`/courses/${id}/faculty/${assignmentId}`),
+  assignFaculty: (id, b) => post('/faculty-courses', { ...b, course_id: id }),
+  unassignFaculty: (id, assignmentId) => del(`/faculty-courses/${assignmentId}`),
 };
 
 export const enrolmentsApi = {
