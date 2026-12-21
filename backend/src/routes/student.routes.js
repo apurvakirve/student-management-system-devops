@@ -11,7 +11,7 @@ const router = express.Router();
 const provisionStudentAuth = async (req, res, next) => {
   try {
     if (!req.body.profile_id && req.body.email && supabaseAdmin) {
-      const defaultPassword = process.env.DEFAULT_USER_PASSWORD || 'Student@123';
+      const defaultPassword = process.env.DEFAULT_USER_PASSWORD;
       const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.createUser({
         email: req.body.email,
         password: defaultPassword,
